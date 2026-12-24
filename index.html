@@ -59,13 +59,13 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 #map{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
 #map button{padding:0;border-radius:6px;font:600 18px "Barlow Condensed",sans-serif;min-height:40px}
 #mapbox{background:var(--panel);border-radius:14px;padding:10px}#map button{background:var(--none)}#map .on{color:#1b1a17}
-.lg{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px}.lg i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,hsl(4,78%,60%),hsl(26,82%,58%),hsl(48,85%,56%),hsl(89,58%,53%),hsl(130,50%,50%))}
+.lg{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px}.lg i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,hsl(4,80%,60%),hsl(27,88%,59%) 30%,hsl(50,80%,55%) 60%,hsl(90,65%,53%) 80%,hsl(130,50%,50%))}
 #info{min-height:3em;margin-top:10px}
 #key{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#key div{background:var(--soft);border-radius:10px;padding:8px;text-align:center}#key .big{font-size:34px;display:block}
 </style>
 <h2>Så sitter talen</h2>
-<p>Färgen mäter siffra till ord: rätt svar och hur snabbt du trycker Visa svar. Grönt kräver flera rätt i rad på under 1 sekund, alltså cirka 0,3 s för ordet plus tiden att se och trycka. Gråa tal är inte övade än.</p>
-<div id="mapbox"><div id="map"></div><div class="lg"><span>Svårt</span><i></i><span>Sitter</span></div></div><p id="info" aria-live="polite"></p>
+<p>Rött: du missade ordet. Orange: du kan det, men långsamt. Grönt: det kommer direkt, flera gånger i rad på under 1 sekund. Grått: inte övat än. Bara siffra till ord räknas.</p>
+<div id="mapbox"><div id="map"></div><div class="lg"><span>Kan inte</span><i></i><span>Direkt</span></div></div><p id="info" aria-live="polite"></p>
 <h2>Ljuden</h2><div id="key"></div>
 <h2>Framsteg</h2><p id="sync">Sparas i den här telefonen. Öva alltid från samma ställe.</p>
 <button id="reset">Nollställ framsteg</button>
@@ -229,13 +229,16 @@ function undo(){if(!last)return;P.cards[last.id]={...(last.old||{i:0,d:0,r:0}),t
 function show(){if(!cur){if(S.mode==='smart'&&!due().length&&!fresh().length){S.mode='free';store('major-s',S)}build();return}if(!open){ms=performance.now()-shownAt;if(ms>AWAY)gone=true;open=true;draw()}}
 // v = knowledge 0..1 for number -> word only, from right/wrong and time to reveal. Saves without v get a low estimate.
 const AWAY=20000,seen=c=>c.r>0||c.k!==undefined||c.v!==undefined;
-const know=c=>c.v!==undefined?c.v||0:c.k!==undefined?c.k*.5:c.r?(c.i<1?.05:Math.min(.5,.2+.07*Math.log2(c.i))):0;
+// a miss always sets the interval to 0, so i>0 means the word is known: never below KNOWN (orange), however slow
+const KNOWN=.3,raw=c=>c.v!==undefined?c.v||0:c.k!==undefined?c.k*.5:c.r?(c.i<1?.1:Math.min(.5,.3+.05*Math.log2(c.i))):0;
+const know=c=>c.i>0?Math.max(KNOWN,raw(c)):raw(c);
 const score=n=>seen(st('n'+n))&&st('n'+n).v!==null?know(st('n'+n)):null;
 // goal: recall in 0.3 s. Seeing the card and tapping adds about 0.5 s, so 0.8 s measured is full marks
-const speed=ms=>{const p=[[800,1],[1200,.8],[2000,.55],[3000,.35],[5000,.15],[8000,.05]];if(ms<=800)return 1;for(let i=1;i<p.length;i++)if(ms<=p[i][0]){const [a,x]=p[i-1],[b,y]=p[i];return x+(y-x)*(ms-a)/(b-a)}return .05};
+const speed=ms=>{const p=[[800,1],[1200,.85],[2000,.65],[3000,.5],[5000,.4],[8000,.3]];if(ms<=800)return 1;for(let i=1;i<p.length;i++)if(ms<=p[i][0]){const [a,x]=p[i-1],[b,y]=p[i];return x+(y-x)*(ms-a)/(b-a)}return .3};
 // phone left open or app switched: a hit changes nothing, a miss only a little
-const learn=(v,g,ms,gone)=>+(gone?(g===0?v*.9:v):v+.35*((g===0?0:speed(ms))-v)).toFixed(3);
-const hue=v=>{const x=Math.max(0,Math.min(1,(v-.35)/.55)),h=x<.5?4+88*x:48+164*(x-.5);return `hsl(${Math.round(h)},${Math.round(80-30*x)}%,${Math.round(60-10*x)}%)`};
+const learn=(v,g,ms,gone)=>+(gone?(g===0?v*.9:v):g===0?v*.4:Math.max(KNOWN,v+.35*(speed(ms)-v))).toFixed(3);
+// red = missed, orange = known but slow, yellow = on the way, green = near instant
+const hue=v=>{const p=[[.12,4,80,60],[.3,27,88,59],[.6,50,80,55],[.9,130,50,50]];let i=1;while(i<3&&v>p[i][0])i++;const a=p[i-1],b=p[i],x=Math.max(0,Math.min(1,(v-a[0])/(b[0]-a[0]))),m=k=>Math.round(a[k]+(b[k]-a[k])*x);return `hsl(${m(1)},${m(2)}%,${m(3)}%)`};
 $('map').innerHTML=DATA.map(d=>`<button data-n="${d.n}">${d.n}</button>`).join('');
 const cells=[...$('map').children];
 function drawMap(){cells.forEach(c=>{const v=score(c.dataset.n);c.className=v===null?'':'on';c.style.background=v===null?'':hue(v)})}
