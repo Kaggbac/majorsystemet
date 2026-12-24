@@ -64,7 +64,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 #key{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#key div{background:var(--soft);border-radius:10px;padding:8px;text-align:center}#key .big{font-size:34px;display:block}
 </style>
 <h2>Så sitter talen</h2>
-<p>Färgen följer dina senaste svar åt båda håll. Gråa tal har du inte övat än. Tryck på ett tal för att se ordet.</p>
+<p>Färgen mäter siffra till ord: rätt svar och hur snabbt du trycker Visa svar. Grönt kräver flera rätt i rad på under 1 sekund, alltså cirka 0,3 s för ordet plus tiden att se och trycka. Gråa tal är inte övade än.</p>
 <div id="mapbox"><div id="map"></div><div class="lg"><span>Svårt</span><i></i><span>Sitter</span></div></div><p id="info" aria-live="polite"></p>
 <h2>Ljuden</h2><div id="key"></div>
 <h2>Framsteg</h2><p id="sync">Sparas i den här telefonen. Öva alltid från samma ställe.</p>
@@ -187,6 +187,7 @@ const $=i=>document.getElementById(i),by=Object.fromEntries(DATA.map(d=>[d.n,d])
 const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 // progress: cards[id]={i:interval days,d:due day,r:reps,t:changed at}; id = direction letter + number
 let P=load('major-p',{reset:0,cards:{}}),S=load('major-s',{mode:'smart',dir:'b',range:'all'});
+if(!S.v2){S.v2=1;S.dir='n';store('major-s',S)}
 let queue=[],cur=null,open=false,last=null,done=0,armed=0;
 const today=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -199,13 +200,15 @@ const days=n=>n===0?'strax':n===1?'1 dag':n+' dagar';
 function save(){store('major-p',P);}
 function nav(){for(const m of ['smart','free','long'])$('m-'+m).setAttribute('aria-pressed',S.mode===m);$('fc').hidden=S.mode==='long';$('lt').hidden=S.mode!=='long'}
 function build(){stopLong();nav();if(S.mode==='long'){cur=null;queue=[];last=null;L.s='setup';drawLong();drawMap();return}done=0;last=null;queue=S.mode==='smart'?[...shuffle(due()),...shuffle(fresh()).slice(0,20)]:shuffle(ids());step()}
-function step(){cur=queue.shift()||null;open=false;draw()}
+let shownAt=0,ms=0,gone=false;
+function step(){cur=queue.shift()||null;open=false;gone=document.hidden;draw();shownAt=performance.now()}
+for(const x of ['visibilitychange','pagehide'])document.addEventListener(x,()=>{if(!open)gone=true});
 const split=w=>{const m=w.match(/^(.+?) (\(.+\))$/);return m?[m[1],m[2]]:[w,'']};
 function draw(){
   nav();$('dir').value=S.dir;$('range').value=S.range;
   const q=$('q'),a=$('a');q.className=a.className='big';$('qs').textContent=$('as').textContent=a.textContent='';
   $('undo').disabled=!last;$('undo').style.opacity=last?1:.4;
-  $('left').textContent=cur?queue.length+1+' kvar':'';
+  $('left').textContent=cur?(open?(gone?'paus, ':sec(ms)+', '):'')+(queue.length+1)+' kvar':'';
   $('stat').textContent=due().length+' att repetera, '+fresh().length+' nya';
   $('g').hidden=!cur||!open;$('show').hidden=!!cur&&open;
   if(!cur){q.classList.add('w');q.textContent='Klart!';$('qs').textContent=done+' kort den här rundan';
@@ -216,23 +219,27 @@ function draw(){
   if(open){if(num){const [w,s]=split(d.word);a.textContent=w;$('as').textContent=[s,d.alt&&'eller '+d.alt].filter(Boolean).join(' ')}else{a.classList.add('n');a.textContent=d.n}
     [0,1,2].forEach(g=>$('g'+g).lastChild.textContent=S.mode==='free'?(g?'nästa kort':'kommer igen'):days(next(cur,g)))}
   drawMap()}
-function grade(g){if(!cur||!open)return;const id=cur;last={id,old:P.cards[id]?{...P.cards[id]}:null,queue:[...queue],done};
+function grade(g){if(!cur||!open)return;const id=cur;last={id,old:P.cards[id]?{...P.cards[id]}:null,queue:[...queue],done,ms,gone};
   // free practice only touches the schedule on a miss
-  const c=st(id),q=know(c),k=+(g===0?q*.45:q+(1-q)*(g===2?.45:.3)).toFixed(3);
-  if(S.mode==='smart'||(g===0&&c.r)){const i=next(id,g);P.cards[id]={i,d:today()+i,r:c.r+1,k,t:Date.now()}}else P.cards[id]={...c,k,t:Date.now()};save();
+  const c={...st(id)};if(id[0]==='n'){c.v=gone&&g&&(!seen(c)||c.v===null)?null:learn(know(c),g,ms,gone);if(!gone&&g)c.ms=Math.round(ms)}
+  if(S.mode==='smart'||(g===0&&c.r)){const i=next(id,g);P.cards[id]={...c,i,d:today()+i,r:c.r+1,t:Date.now()}}else P.cards[id]={...c,t:Date.now()};save();
   if(g===0)queue.splice(Math.min(4,queue.length),0,id);
   done++;step()}
-function undo(){if(!last)return;P.cards[last.id]={...(last.old||{i:0,d:0,r:0}),t:Date.now()};save();queue=last.queue;done=last.done;cur=last.id;last=null;open=true;draw()}
-function show(){if(!cur){if(S.mode==='smart'&&!due().length&&!fresh().length){S.mode='free';store('major-s',S)}build();return}if(!open){open=true;draw()}}
-const seen=c=>c.r>0||c.k!==undefined;
-// knowledge 0..1: rises on each correct answer, more than halves on a miss; older saves are estimated from their interval
-const know=c=>c.k!==undefined?c.k:c.r?(c.i<1?.15:Math.min(.95,.45+.15*Math.log2(c.i))):.35;
-const score=n=>{const a=['n','w'].map(x=>st(x+n)).filter(seen);return a.length?a.reduce((q,c)=>q+know(c),0)/a.length:null};
-const hue=v=>{const x=Math.max(0,Math.min(1,(v-.12)/.76)),h=x<.5?4+88*x:48+164*(x-.5);return `hsl(${Math.round(h)},${Math.round(80-30*x)}%,${Math.round(60-10*x)}%)`};
+function undo(){if(!last)return;P.cards[last.id]={...(last.old||{i:0,d:0,r:0}),t:Date.now()};save();queue=last.queue;done=last.done;cur=last.id;ms=last.ms;gone=last.gone;last=null;open=true;draw()}
+function show(){if(!cur){if(S.mode==='smart'&&!due().length&&!fresh().length){S.mode='free';store('major-s',S)}build();return}if(!open){ms=performance.now()-shownAt;if(ms>AWAY)gone=true;open=true;draw()}}
+// v = knowledge 0..1 for number -> word only, from right/wrong and time to reveal. Saves without v get a low estimate.
+const AWAY=20000,seen=c=>c.r>0||c.k!==undefined||c.v!==undefined;
+const know=c=>c.v!==undefined?c.v||0:c.k!==undefined?c.k*.5:c.r?(c.i<1?.05:Math.min(.5,.2+.07*Math.log2(c.i))):0;
+const score=n=>seen(st('n'+n))&&st('n'+n).v!==null?know(st('n'+n)):null;
+// goal: recall in 0.3 s. Seeing the card and tapping adds about 0.5 s, so 0.8 s measured is full marks
+const speed=ms=>{const p=[[800,1],[1200,.8],[2000,.55],[3000,.35],[5000,.15],[8000,.05]];if(ms<=800)return 1;for(let i=1;i<p.length;i++)if(ms<=p[i][0]){const [a,x]=p[i-1],[b,y]=p[i];return x+(y-x)*(ms-a)/(b-a)}return .05};
+// phone left open or app switched: a hit changes nothing, a miss only a little
+const learn=(v,g,ms,gone)=>+(gone?(g===0?v*.9:v):v+.35*((g===0?0:speed(ms))-v)).toFixed(3);
+const hue=v=>{const x=Math.max(0,Math.min(1,(v-.35)/.55)),h=x<.5?4+88*x:48+164*(x-.5);return `hsl(${Math.round(h)},${Math.round(80-30*x)}%,${Math.round(60-10*x)}%)`};
 $('map').innerHTML=DATA.map(d=>`<button data-n="${d.n}">${d.n}</button>`).join('');
 const cells=[...$('map').children];
 function drawMap(){cells.forEach(c=>{const v=score(c.dataset.n);c.className=v===null?'':'on';c.style.background=v===null?'':hue(v)})}
-$('map').onclick=e=>{const n=e.target.dataset.n;if(!n)return;const d=by[n];$('info').textContent=`${n} är ${d.word}${d.alt?', eller '+d.alt:''}${d.ask!==d.word?'. Kortet åt andra hållet frågar efter '+d.ask:''}. Ljud: ${[...n].map(x=>SND[x]).join(' + ')}. ${score(n)===null?'Inte övat än':'Sitter till '+Math.round(score(n)*100)+' %'}`};
+$('map').onclick=e=>{const n=e.target.dataset.n;if(!n)return;const d=by[n];$('info').textContent=`${n} är ${d.word}${d.alt?', eller '+d.alt:''}${d.ask!==d.word?'. Kortet åt andra hållet frågar efter '+d.ask:''}. Ljud: ${[...n].map(x=>SND[x]).join(' + ')}. ${score(n)===null?'Inte övat än':'Sitter till '+Math.round(score(n)*100)+' %'+(st('n'+n).ms?', senast '+sec(st('n'+n).ms):'')}`};
 $('key').innerHTML=SND.map((s,i)=>`<div><span class="big">${i}</span>${s}</div>`).join('');
 $('range').innerHTML='<option value="all">Alla tal</option><option value="one">0 till 9</option>'+[...'0123456789'].map(x=>`<option value="${x}">${x}0 till ${x}9</option>`).join('');
 const set=(k,v)=>{S[k]=v;store('major-s',S);build()};
