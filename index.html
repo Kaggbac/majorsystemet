@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8"><title>Majorsystemet</title>
-<meta name="claude:search" content="Flashcards in Swedish for the Major memory system: numbers 0 to 9 and 00 to 99 and their peg words. Flip a card, grade yourself, and spaced repetition decides when it returns. Has unlimited free practice by tens, a mastery map of every number and a sound key. An Anki or AlgoApp style trainer on a bright yellow ground.">
+<meta name="claude:search" content="Flashcards in Swedish for the Major memory system: numbers 0 to 9 and 00 to 99 and their peg words. Flip a card, grade yourself, and spaced repetition decides when it returns. Has unlimited free practice by tens, a red to green map of how well each number is known, a timed mode for memorising long numbers and a sound key. An Anki or AlgoApp style trainer on a bright yellow ground.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Major"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
 <style>
@@ -27,23 +27,45 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
 </style>
 <header><h1>Majorsystemet</h1><span id="left" aria-live="polite"></span></header>
-<div class="row"><button id="m-smart">Smart repetition</button><button id="m-free">Fri övning</button></div>
+<div class="row three"><button id="m-smart">Repetera</button><button id="m-free">Fri övning</button><button id="m-long">Långa tal</button></div>
+<style>
+:root{--panel:#fff;--none:#e6e2d3;--bad:#f0a79c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--panel:#24200f;--none:#3a3520;--bad:#7d2f26}}
+:root[data-theme=dark]{--panel:#24200f;--none:#3a3520;--bad:#7d2f26}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#board{background:var(--card);color:var(--cink);border-radius:18px;padding:16px;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+#board .huge{font-size:120px}
+.pairs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:38px;font-variant-numeric:tabular-nums}
+.pairs span{min-width:1.1em}.pairs .now{box-shadow:0 3px 0 #1d3fbb}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:10px}
+.res div{background:var(--panel);border-radius:10px;padding:8px 4px;text-align:center;line-height:1.25;font-size:14px}.res .no{background:var(--bad)}.res .big{display:block;font-size:30px}
+#pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;touch-action:manipulation}#pad button{min-height:54px;font-size:22px}
+#lgo{width:100%;min-height:60px;margin-top:10px}
+</style>
+<section id="lt" hidden>
+<div class="row"><select id="len" aria-label="Antal siffror"></select><select id="view" aria-label="Hur talet visas"><option value="0">Hela talet</option><option value="3">Par för par, 3 s</option><option value="2">Par för par, 2 s</option><option value="1">Par för par, 1 s</option></select></div>
+<div id="board"></div><div id="lres" class="res"></div><div id="pad"></div>
+<button id="lgo" class="pri"></button>
+</section>
+<div id="fc">
 <div class="row"><select id="dir" aria-label="Riktning"><option value="b">Båda håll</option><option value="n">Siffra till ord</option><option value="w">Ord till siffra</option></select>
 <select id="range" aria-label="Vilka tal"></select></div>
 <button id="card"><span class="big" id="q"></span><small id="qs"></small><span class="big" id="a"></span><small id="as"></small></button>
 <div id="g"><button id="g0">Igen<span></span></button><button id="g1">Kunde<span></span></button><button id="g2">Lätt<span></span></button></div>
 <button id="show" class="pri" style="width:100%;min-height:60px;margin-top:10px">Visa svar</button>
 <div class="foot"><button id="undo">Ångra</button><span id="stat" style="text-align:right"></span></div>
+</div>
 <style>
 #map{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
 #map button{padding:0;border-radius:6px;font:600 18px "Barlow Condensed",sans-serif;min-height:40px}
-#map .l1{background:var(--mid);color:var(--mink)}#map .l2{background:var(--blue);color:#fff}
+#mapbox{background:var(--panel);border-radius:14px;padding:10px}#map button{background:var(--none)}#map .on{color:#1b1a17}
+.lg{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px}.lg i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,hsl(4,78%,60%),hsl(26,82%,58%),hsl(48,85%,56%),hsl(89,58%,53%),hsl(130,50%,50%))}
 #info{min-height:3em;margin-top:10px}
 #key{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#key div{background:var(--soft);border-radius:10px;padding:8px;text-align:center}#key .big{font-size:34px;display:block}
 </style>
 <h2>Så sitter talen</h2>
-<p>Blått sitter i minst tre veckor. Mellanton är på väg. Tryck på ett tal för att se ordet.</p>
-<div id="map"></div><p id="info" aria-live="polite"></p>
+<p>Färgen följer dina senaste svar åt båda håll. Gråa tal har du inte övat än. Tryck på ett tal för att se ordet.</p>
+<div id="mapbox"><div id="map"></div><div class="lg"><span>Svårt</span><i></i><span>Sitter</span></div></div><p id="info" aria-live="polite"></p>
 <h2>Ljuden</h2><div id="key"></div>
 <h2>Framsteg</h2><p id="sync">Sparas i den här telefonen. Öva alltid från samma ställe.</p>
 <button id="reset">Nollställ framsteg</button>
@@ -175,11 +197,12 @@ const due=()=>ids().filter(i=>st(i).r&&st(i).d<=today()),fresh=()=>ids().filter(
 const next=(id,g)=>{const c=st(id);return g===0?0:!c.r||c.i<1?(g===1?1:4):Math.min(365,Math.max(c.i+1,Math.round(c.i*(g===1?2.3:3.3))))};
 const days=n=>n===0?'strax':n===1?'1 dag':n+' dagar';
 function save(){store('major-p',P);}
-function build(){done=0;last=null;queue=S.mode==='smart'?[...shuffle(due()),...shuffle(fresh()).slice(0,20)]:shuffle(ids());step()}
+function nav(){for(const m of ['smart','free','long'])$('m-'+m).setAttribute('aria-pressed',S.mode===m);$('fc').hidden=S.mode==='long';$('lt').hidden=S.mode!=='long'}
+function build(){stopLong();nav();if(S.mode==='long'){cur=null;queue=[];last=null;L.s='setup';drawLong();drawMap();return}done=0;last=null;queue=S.mode==='smart'?[...shuffle(due()),...shuffle(fresh()).slice(0,20)]:shuffle(ids());step()}
 function step(){cur=queue.shift()||null;open=false;draw()}
 const split=w=>{const m=w.match(/^(.+?) (\(.+\))$/);return m?[m[1],m[2]]:[w,'']};
 function draw(){
-  $('m-smart').setAttribute('aria-pressed',S.mode==='smart');$('m-free').setAttribute('aria-pressed',S.mode==='free');$('dir').value=S.dir;$('range').value=S.range;
+  nav();$('dir').value=S.dir;$('range').value=S.range;
   const q=$('q'),a=$('a');q.className=a.className='big';$('qs').textContent=$('as').textContent=a.textContent='';
   $('undo').disabled=!last;$('undo').style.opacity=last?1:.4;
   $('left').textContent=cur?queue.length+1+' kvar':'';
@@ -195,24 +218,65 @@ function draw(){
   drawMap()}
 function grade(g){if(!cur||!open)return;const id=cur;last={id,old:P.cards[id]?{...P.cards[id]}:null,queue:[...queue],done};
   // free practice only touches the schedule on a miss
-  if(S.mode==='smart'||(g===0&&st(id).r)){const i=next(id,g);P.cards[id]={i,d:today()+i,r:st(id).r+1,t:Date.now()};save()}
+  const c=st(id),q=know(c),k=+(g===0?q*.45:q+(1-q)*(g===2?.45:.3)).toFixed(3);
+  if(S.mode==='smart'||(g===0&&c.r)){const i=next(id,g);P.cards[id]={i,d:today()+i,r:c.r+1,k,t:Date.now()}}else P.cards[id]={...c,k,t:Date.now()};save();
   if(g===0)queue.splice(Math.min(4,queue.length),0,id);
   done++;step()}
 function undo(){if(!last)return;P.cards[last.id]={...(last.old||{i:0,d:0,r:0}),t:Date.now()};save();queue=last.queue;done=last.done;cur=last.id;last=null;open=true;draw()}
 function show(){if(!cur){if(S.mode==='smart'&&!due().length&&!fresh().length){S.mode='free';store('major-s',S)}build();return}if(!open){open=true;draw()}}
-const lvl=n=>{const x=Math.min(st('n'+n).i,st('w'+n).i),r=st('n'+n).r+st('w'+n).r;return x>=21?2:r?1:0};
+const seen=c=>c.r>0||c.k!==undefined;
+// knowledge 0..1: rises on each correct answer, more than halves on a miss; older saves are estimated from their interval
+const know=c=>c.k!==undefined?c.k:c.r?(c.i<1?.15:Math.min(.95,.45+.15*Math.log2(c.i))):.35;
+const score=n=>{const a=['n','w'].map(x=>st(x+n)).filter(seen);return a.length?a.reduce((q,c)=>q+know(c),0)/a.length:null};
+const hue=v=>{const x=Math.max(0,Math.min(1,(v-.12)/.76)),h=x<.5?4+88*x:48+164*(x-.5);return `hsl(${Math.round(h)},${Math.round(80-30*x)}%,${Math.round(60-10*x)}%)`};
 $('map').innerHTML=DATA.map(d=>`<button data-n="${d.n}">${d.n}</button>`).join('');
 const cells=[...$('map').children];
-function drawMap(){cells.forEach(c=>c.className='l'+lvl(c.dataset.n))}
-$('map').onclick=e=>{const n=e.target.dataset.n;if(!n)return;const d=by[n];$('info').textContent=`${n} är ${d.word}${d.alt?', eller '+d.alt:''}${d.ask!==d.word?'. Kortet åt andra hållet frågar efter '+d.ask:''}. Ljud: ${[...n].map(x=>SND[x]).join(' + ')}`};
+function drawMap(){cells.forEach(c=>{const v=score(c.dataset.n);c.className=v===null?'':'on';c.style.background=v===null?'':hue(v)})}
+$('map').onclick=e=>{const n=e.target.dataset.n;if(!n)return;const d=by[n];$('info').textContent=`${n} är ${d.word}${d.alt?', eller '+d.alt:''}${d.ask!==d.word?'. Kortet åt andra hållet frågar efter '+d.ask:''}. Ljud: ${[...n].map(x=>SND[x]).join(' + ')}. ${score(n)===null?'Inte övat än':'Sitter till '+Math.round(score(n)*100)+' %'}`};
 $('key').innerHTML=SND.map((s,i)=>`<div><span class="big">${i}</span>${s}</div>`).join('');
 $('range').innerHTML='<option value="all">Alla tal</option><option value="one">0 till 9</option>'+[...'0123456789'].map(x=>`<option value="${x}">${x}0 till ${x}9</option>`).join('');
 const set=(k,v)=>{S[k]=v;store('major-s',S);build()};
 $('m-smart').onclick=()=>set('mode','smart');$('m-free').onclick=()=>set('mode','free');
 $('dir').onchange=e=>set('dir',e.target.value);$('range').onchange=e=>set('range',e.target.value);
+
+// long number training: setup > look > recall > result
+let L={s:'setup',num:'',ans:'',ms:0,at:0,i:0},tick=0;
+const LENS=[4,6,8,10,12,16,20,24,30,40,50,60,80,100],plen=()=>S.len||8;
+const sec=ms=>ms<60000?(ms/1000).toFixed(1).replace('.',',')+' s':Math.floor(ms/60000)+' min '+Math.round(ms%60000/1000)+' s';
+const pairs=s=>s.match(/../g)||[],best=n=>P.long&&P.long[n];
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
+function stopLong(){clearInterval(tick);clearTimeout(tick);tick=0}
+function lookPair(){if(L.i>=L.num.length/2){L.ms=performance.now()-L.at;L.s='recall';drawLong();return}drawLong();tick=setTimeout(()=>{L.i++;lookPair()},+S.view*1000)}
+function startLong(){stopLong();let n='';while(n.length<plen())n+=Math.floor(Math.random()*10);L={s:'look',num:n,ans:'',ms:0,at:performance.now(),i:0};
+  if(+S.view)lookPair();else{drawLong();tick=setInterval(()=>{$('left').textContent=sec(performance.now()-L.at)},100)}}
+function finish(){L.s='result';const ok=L.ans===L.num,n=L.num.length;L.rec=false;
+  if(ok&&(!best(n)||L.ms<best(n))){L.rec=true;P.long={...(P.long||{}),[n]:Math.round(L.ms)};save()}drawLong()}
+function put(c){if(L.s!=='recall')return;if(c==='del')L.ans=L.ans.slice(0,-1);else if(L.ans.length<L.num.length)L.ans+=c;drawLong()}
+function goLong(){if(L.s==='look'){L.ms=performance.now()-L.at;stopLong();L.s='recall';drawLong()}else if(L.s==='recall')finish();else startLong()}
+function drawLong(){
+  const b=$('board'),r=$('lres'),go=$('lgo'),set=L.s==='setup'||L.s==='result';b.textContent=r.textContent='';$('left').textContent='';
+  $('len').value=plen();$('view').value=S.view||'0';$('len').disabled=$('view').disabled=!set;$('pad').hidden=L.s!=='recall';go.hidden=L.s==='look'&&+S.view>0;
+  if(L.s==='setup'){b.append(el('span','big',plen()+' siffror'),el('span','',plen()/2+' ord att länka ihop till en historia.'),el('span','',best(plen())?'Ditt rekord: '+sec(best(plen())):'Inget rekord än.'));b.firstChild.style.fontSize='56px';go.textContent='Starta'}
+  else if(L.s==='look'){go.textContent='Jag kan det';
+    if(+S.view){b.append(el('span','big huge',L.num.slice(L.i*2,L.i*2+2)));$('left').textContent=L.i+1+' av '+L.num.length/2}
+    else{const p=el('div','big pairs');pairs(L.num).forEach(x=>p.append(el('span','',x)));b.append(p)}}
+  else if(L.s==='recall'){const p=el('div','big pairs');for(let i=0;i<L.num.length;i+=2)p.append(el('span',Math.floor(Math.min(L.ans.length,L.num.length-1)/2)*2===i?'now':'',(L.ans.slice(i,i+2)+'··').slice(0,2)));b.append(p);
+    $('left').textContent=L.ans.length+' av '+L.num.length;go.textContent=L.ans.length<L.num.length?'Rätta ändå':'Rätta'}
+  else{const n=L.num.length,ok=[...L.num].filter((c,i)=>c===L.ans[i]).length;
+    b.append(el('span','big',ok===n?'Alla rätt!':ok+' av '+n+' rätt'),el('span','','Tid: '+sec(L.ms)+', '+Math.round(n/(L.ms/60000))+' siffror per minut'));b.firstChild.style.fontSize='56px';
+    if(L.rec)b.append(el('b','','Nytt rekord för '+n+' siffror'));else if(best(n))b.append(el('span','','Rekord: '+sec(best(n))));
+    if(ok===n&&LENS.some(x=>x>n))b.append(el('span','','Sitter det? Testa '+LENS.find(x=>x>n)+' siffror.'));
+    pairs(L.num).forEach((x,i)=>{const a=L.ans.slice(i*2,i*2+2),d=el('div',a===x?'':'no');d.append(el('span','big',x),split(by[x].word)[0]);if(a!==x)d.append(el('div','','du: '+(a.replace(/ /g,'?')||'tomt')));if(a!==x)d.lastChild.style.cssText='background:none;padding:0';r.append(d)});
+    go.textContent='Nytt tal'}
+}
+$('len').innerHTML=LENS.map(n=>`<option value="${n}">${n} siffror</option>`).join('');
+$('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-c="${n}">${n}</button>`).join('')+'<button data-c=" ">Vet ej</button><button data-c="0">0</button><button data-c="del">Sudda</button>';
+$('pad').onclick=e=>{const c=e.target.dataset.c;if(c)put(c)};$('lgo').onclick=goLong;
+$('len').onchange=e=>set('len',+e.target.value);$('view').onchange=e=>set('view',e.target.value);
+$('m-long').onclick=()=>set('mode','long');
 $('card').onclick=$('show').onclick=show;$('undo').onclick=undo;[0,1,2].forEach(g=>$('g'+g).onclick=()=>grade(g));
 $('reset').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('reset').textContent='Tryck igen för att radera allt';setTimeout(()=>$('reset').textContent='Nollställ framsteg',4000);return}armed=0;P={reset:Date.now(),cards:{}};save();$('reset').textContent='Nollställ framsteg';build()};
-addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey)return;if(e.key===' '&&(e.target===document.body||e.target.closest('#card,#show,#g'))){e.preventDefault();if(open)grade(1);else show()}else if('123'.includes(e.key))grade(+e.key-1)});
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey)return;if(S.mode==='long'){if(L.s==='recall'){if(/^[0-9]$/.test(e.key))put(e.key);else if(e.key==='Backspace')put('del')}if(e.key==='Enter'&&e.target===document.body&&!$('lgo').hidden)goLong();return}if(e.key===' '&&(e.target===document.body||e.target.closest('#card,#show,#g'))){e.preventDefault();if(open)grade(1);else show()}else if('123'.includes(e.key))grade(+e.key-1)});
 build();
 }
 </script></body></html>
