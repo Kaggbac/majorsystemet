@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8"><title>Majorsystemet</title>
-<meta name="claude:search" content="Flashcards in Swedish for the Major memory system: numbers 0 to 9 and 00 to 99 and their peg words. Flip a card, grade yourself, and spaced repetition decides when it returns. Has unlimited free practice by tens, a red to green map of how well each number is known, a timed mode for memorising long numbers and a sound key. An Anki or AlgoApp style trainer on a bright yellow ground.">
+<meta name="claude:search" content="Flashcards in Swedish for the Major memory system: numbers 0 to 9 and 00 to 99 and their peg words. Flip a card, grade yourself, and spaced repetition decides when it returns. Has unlimited free practice by tens, a red to green map of how well each number is known, a timed mode for memorising real numbers of 4 to 16 digits such as dates, constants and coordinates and a sound key. An Anki or AlgoApp style trainer on a bright yellow ground.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Major"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
 <style>
@@ -35,6 +35,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 .three{grid-template-columns:repeat(3,minmax(0,1fr))}
 #board{background:var(--card);color:var(--cink);border-radius:18px;padding:16px;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
 #board .huge{font-size:120px}
+.ttl{font-size:20px;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}.fact{font-size:18px;color:#1d3fbb;font-weight:600}
 .pairs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:38px;font-variant-numeric:tabular-nums}
 .pairs span{min-width:1.1em}.pairs .now{box-shadow:0 3px 0 #1d3fbb}
 .res{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:10px}
@@ -284,29 +285,2539 @@ $('dir').onchange=e=>set('dir',e.target.value);$('range').onchange=e=>set('range
 
 // long number training: setup > look > recall > result
 let L={s:'setup',num:'',ans:'',ms:0,at:0,i:0},tick=0;
-const LENS=[4,6,8,10,12,16,20,24,30,40,50,60,80,100],plen=()=>S.len||8;
+const LENS=[4,6,8,10,12,16],plen=()=>LENS.includes(S.len)?S.len:S.len>16?16:8;
+// Real numbers to remember. "#tier|category|hint" starts a group, then "title|value"; each fact belongs to the one length its digits give.
+// tier 1 is hand picked and comes more often, tier 2 fills the pile. To add one, write a line in a fitting group.
+const FACTS=`#1|Filosofi|född och död
+Immanuel Kant|1724-04-22 1804-02-12
+René Descartes|1596-03-31 1650-02-11
+Baruch Spinoza|1632-11-24 1677-02-21
+John Locke|1632-08-29 1704-10-28
+David Hume|1711-05-07 1776-08-25
+Voltaire|1694-11-21 1778-05-30
+Jean-Jacques Rousseau|1712-06-28 1778-07-02
+Friedrich Hegel|1770-08-27 1831-11-14
+Arthur Schopenhauer|1788-02-22 1860-09-21
+Søren Kierkegaard|1813-05-05 1855-11-11
+Karl Marx|1818-05-05 1883-03-14
+Friedrich Nietzsche|1844-10-15 1900-08-25
+John Stuart Mill|1806-05-20 1873-05-07
+Jeremy Bentham|1748-02-15 1832-06-06
+Ludwig Wittgenstein|1889-04-26 1951-04-29
+Martin Heidegger|1889-09-26 1976-05-26
+Karl Popper|1902-07-28 1994-09-17
+Hannah Arendt|1906-10-14 1975-12-04
+Simone de Beauvoir|1908-01-09 1986-04-14
+Michel Foucault|1926-10-15 1984-06-25
+John Rawls|1921-02-21 2002-11-24
+Niccolò Machiavelli|1469-05-03 1527-06-21
+Thomas Hobbes|1588-04-05 1679-12-04
+Blaise Pascal|1623-06-19 1662-08-19
+Montesquieu|1689-01-18 1755-02-10
+Henry David Thoreau|1817-07-12 1862-05-06
+Ralph Waldo Emerson|1803-05-25 1882-04-27
+Edmund Husserl|1859-04-08 1938-04-27
+Mary Wollstonecraft|1759-04-27 1797-09-10
+Ayn Rand|1905-02-02 1982-03-06
+#1|Psykologi|född och död
+William James|1842-01-11 1910-08-26
+Sigmund Freud|1856-05-06 1939-09-23
+Carl Jung|1875-07-26 1961-06-06
+Alfred Adler|1870-02-07 1937-05-28
+B.F. Skinner|1904-03-20 1990-08-18
+Jean Piaget|1896-08-09 1980-09-16
+Abraham Maslow|1908-04-01 1970-06-08
+Carl Rogers|1902-01-08 1987-02-04
+Viktor Frankl|1905-03-26 1997-09-02
+Erik Erikson|1902-06-15 1994-05-12
+Stanley Milgram|1933-08-15 1984-12-20
+Wilhelm Wundt|1832-08-16 1920-08-31
+Hermann Ebbinghaus|1850-01-24 1909-02-26
+Lev Vygotskij|1896-11-17 1934-06-11
+Albert Bandura|1925-12-04 2021-07-26
+Philip Zimbardo|1933-03-23 2024-10-14
+Daniel Kahneman|1934-03-05 2024-03-27
+#1|Matematik|född och död
+Isaac Newton (nya stilen)|1643-01-04 1727-03-31
+Gottfried Wilhelm Leibniz|1646-07-01 1716-11-14
+Leonhard Euler|1707-04-15 1783-09-18
+Carl Friedrich Gauss|1777-04-30 1855-02-23
+Augustin-Louis Cauchy|1789-08-21 1857-05-23
+Joseph-Louis Lagrange|1736-01-25 1813-04-10
+Pierre-Simon Laplace|1749-03-23 1827-03-05
+Joseph Fourier|1768-03-21 1830-05-16
+Bernhard Riemann|1826-09-17 1866-07-20
+Karl Weierstrass|1815-10-31 1897-02-19
+Niels Henrik Abel|1802-08-05 1829-04-06
+Évariste Galois|1811-10-25 1832-05-31
+David Hilbert|1862-01-23 1943-02-14
+Emmy Noether|1882-03-23 1935-04-14
+Kurt Gödel|1906-04-28 1978-01-14
+Henri Poincaré|1854-04-29 1912-07-17
+Georg Cantor|1845-03-03 1918-01-06
+Srinivasa Ramanujan|1887-12-22 1920-04-26
+William Rowan Hamilton|1805-08-04 1865-09-02
+Arthur Cayley|1821-08-16 1895-01-26
+Carl Jacobi|1804-12-10 1851-02-18
+Sofja Kovalevskaja|1850-01-15 1891-02-10
+Gösta Mittag-Leffler|1846-03-16 1927-07-07
+Paul Erdős|1913-03-26 1996-09-20
+John von Neumann|1903-12-28 1957-02-08
+Hermann Grassmann|1809-04-15 1877-09-26
+Peter Gustav Dirichlet|1805-02-13 1859-05-05
+Daniel Bernoulli|1700-02-08 1782-03-17
+Hermann Minkowski|1864-06-22 1909-01-12
+Benoît Mandelbrot|1924-11-20 2010-10-14
+Alexander Grothendieck|1928-03-28 2014-11-13
+#1|Vetenskap|född och död
+Galileo Galilei|1564-02-15 1642-01-08
+Johannes Kepler|1571-12-27 1630-11-15
+Nicolaus Copernicus|1473-02-19 1543-05-24
+Charles Darwin|1809-02-12 1882-04-19
+Michael Faraday|1791-09-22 1867-08-25
+James Clerk Maxwell|1831-06-13 1879-11-05
+Nikola Tesla|1856-07-10 1943-01-07
+Thomas Edison|1847-02-11 1931-10-18
+Carl von Linné|1707-05-23 1778-01-10
+Anders Celsius|1701-11-27 1744-04-25
+Alfred Nobel|1833-10-21 1896-12-10
+Jöns Jacob Berzelius|1779-08-20 1848-08-07
+Anders Jonas Ångström|1814-08-13 1874-06-21
+Christopher Polhem|1661-12-18 1751-08-30
+John Ericsson|1803-07-31 1889-03-08
+Dmitrij Mendelejev|1834-02-08 1907-02-02
+Ludwig Boltzmann|1844-02-20 1906-09-05
+Stephen Hawking|1942-01-08 2018-03-14
+Carl Sagan|1934-11-09 1996-12-20
+Edwin Hubble|1889-11-20 1953-09-28
+Rosalind Franklin|1920-07-25 1958-04-16
+Louis Pasteur|1822-12-27 1895-09-28
+Robert Oppenheimer|1904-04-22 1967-02-18
+Georg Ohm|1789-03-16 1854-07-06
+André-Marie Ampère|1775-01-20 1836-06-10
+Alessandro Volta|1745-02-18 1827-03-05
+James Joule|1818-12-24 1889-10-11
+Lord Kelvin|1824-06-26 1907-12-17
+Lise Meitner|1878-11-07 1968-10-27
+#1|IT|född och död
+Alan Turing|1912-06-23 1954-06-07
+Ada Lovelace|1815-12-10 1852-11-27
+Charles Babbage|1791-12-26 1871-10-18
+Grace Hopper|1906-12-09 1992-01-01
+Claude Shannon|1916-04-30 2001-02-24
+Edsger Dijkstra|1930-05-11 2002-08-06
+Steve Jobs|1955-02-24 2011-10-05
+George Boole|1815-11-02 1864-12-08
+John McCarthy|1927-09-04 2011-10-24
+Marvin Minsky|1927-08-09 2016-01-24
+Kristen Nygaard|1926-08-27 2002-08-10
+Ole-Johan Dahl|1931-10-12 2002-06-29
+Gordon Moore|1929-01-03 2023-03-24
+Robert Noyce|1927-12-12 1990-06-03
+Niklaus Wirth|1934-02-15 2024-01-01
+Douglas Engelbart|1925-01-30 2013-07-02
+Konrad Zuse|1910-06-22 1995-12-18
+Aaron Swartz|1986-11-08 2013-01-11
+#1|Flyg och rymd|född och död
+Orville Wright|1871-08-19 1948-01-30
+Wilbur Wright|1867-04-16 1912-05-30
+Charles Lindbergh|1902-02-04 1974-08-26
+Otto Lilienthal|1848-05-23 1896-08-10
+Louis Blériot|1872-07-01 1936-08-01
+Antoine de Saint-Exupéry|1900-06-29 1944-07-31
+Manfred von Richthofen|1892-05-02 1918-04-21
+Jurij Gagarin|1934-03-09 1968-03-27
+Neil Armstrong|1930-08-05 2012-08-25
+Michael Collins, Apollo 11|1930-10-31 2021-04-28
+Chuck Yeager|1923-02-13 2020-12-07
+Ferdinand von Zeppelin|1838-07-08 1917-03-08
+William Boeing|1881-10-01 1956-09-28
+Howard Hughes|1905-12-24 1976-04-05
+Igor Sikorsky|1889-05-25 1972-10-26
+Kelly Johnson, Lockheed|1910-02-27 1990-12-21
+Frank Whittle|1907-06-01 1996-08-08
+Elsa Andersson, Sveriges första kvinnliga pilot|1897-04-27 1922-01-22
+Bessie Coleman|1892-01-26 1926-04-30
+Sally Ride|1951-05-26 2012-07-23
+Wernher von Braun|1912-03-23 1977-06-16
+#1|Mode|född och död
+Coco Chanel|1883-08-19 1971-01-10
+Christian Dior|1905-01-21 1957-10-24
+Yves Saint Laurent|1936-08-01 2008-06-01
+Giorgio Armani|1934-07-11 2025-09-04
+Gianni Versace|1946-12-02 1997-07-15
+Karl Lagerfeld|1933-09-10 2019-02-19
+Alexander McQueen|1969-03-17 2010-02-11
+Guccio Gucci|1881-03-26 1953-01-02
+Hubert de Givenchy|1927-02-20 2018-03-10
+Cristóbal Balenciaga|1895-01-21 1972-03-23
+Vivienne Westwood|1941-04-08 2022-12-29
+Levi Strauss|1829-02-26 1902-09-26
+Louis Vuitton|1821-08-04 1892-02-27
+Virgil Abloh|1980-09-30 2021-11-28
+Beau Brummell|1778-06-07 1840-03-30
+Edvard VIII, hertigen av Windsor|1894-06-23 1972-05-28
+#1|Ekonomi|född och död
+Benjamin Graham|1894-05-09 1976-09-21
+Jim Simons|1938-04-25 2024-05-10
+Charlie Munger|1924-01-01 2023-11-28
+John Maynard Keynes|1883-06-05 1946-04-21
+John Bogle|1929-05-08 2019-01-16
+J.P. Morgan|1837-04-17 1913-03-31
+John D. Rockefeller|1839-07-08 1937-05-23
+Andrew Carnegie|1835-11-25 1919-08-11
+Henry Ford|1863-07-30 1947-04-07
+Ingvar Kamprad|1926-03-30 2018-01-27
+Jesse Livermore|1877-07-26 1940-11-28
+Ivar Kreuger|1880-03-02 1932-03-12
+Joseph Schumpeter|1883-02-08 1950-01-08
+David Ricardo|1772-04-18 1823-09-11
+Lars Magnus Ericsson|1846-05-05 1926-12-17
+Walt Disney|1901-12-05 1966-12-15
+#1|Film och spel|född och död
+Stanley Kubrick|1928-07-26 1999-03-07
+Alfred Hitchcock|1899-08-13 1980-04-29
+Ingmar Bergman|1918-07-14 2007-07-30
+Georges Méliès, effektfilmens fader|1861-12-08 1938-01-21
+Ray Harryhausen, stop motion|1920-06-29 2013-05-07
+Stan Winston, effektmakare|1946-04-07 2008-06-15
+Charlie Chaplin|1889-04-16 1977-12-25
+Akira Kurosawa|1910-03-23 1998-09-06
+Gary Gygax, D&D|1938-07-27 2008-03-04
+Dave Arneson, D&D|1947-10-01 2009-04-07
+J.R.R. Tolkien|1892-01-03 1973-09-02
+#1|Kultur|född och död
+C.S. Lewis|1898-11-29 1963-11-22
+H.P. Lovecraft|1890-08-20 1937-03-15
+Edgar Allan Poe|1809-01-19 1849-10-07
+Mary Shelley|1797-08-30 1851-02-01
+Bram Stoker|1847-11-08 1912-04-20
+Terry Pratchett|1948-04-28 2015-03-12
+Ursula K. Le Guin|1929-10-21 2018-01-22
+August Strindberg|1849-01-22 1912-05-14
+Astrid Lindgren|1907-11-14 2002-01-28
+Jules Verne|1828-02-08 1905-03-24
+Fjodor Dostojevskij|1821-11-11 1881-02-09
+Lev Tolstoj|1828-09-09 1910-11-20
+Johann Wolfgang von Goethe|1749-08-28 1832-03-22
+Victor Hugo|1802-02-26 1885-05-22
+George Orwell|1903-06-25 1950-01-21
+Franz Kafka|1883-07-03 1924-06-03
+Oscar Wilde|1854-10-16 1900-11-30
+H.C. Andersen|1805-04-02 1875-08-04
+Wolfgang Amadeus Mozart|1756-01-27 1791-12-05
+Antonio Vivaldi|1678-03-04 1741-07-28
+Richard Wagner|1813-05-22 1883-02-13
+Franz Liszt|1811-10-22 1886-07-31
+Giacomo Puccini|1858-12-22 1924-11-29
+Avicii|1989-09-08 2018-04-20
+David Bowie|1947-01-08 2016-01-10
+Freddie Mercury|1946-09-05 1991-11-24
+John Lennon|1940-10-09 1980-12-08
+Elvis Presley|1935-01-08 1977-08-16
+Michael Jackson|1958-08-29 2009-06-25
+Leonardo da Vinci|1452-04-15 1519-05-02
+Michelangelo|1475-03-06 1564-02-18
+Vincent van Gogh|1853-03-30 1890-07-29
+Pablo Picasso|1881-10-25 1973-04-08
+Claude Monet|1840-11-14 1926-12-05
+Salvador Dalí|1904-05-11 1989-01-23
+Carl Larsson|1853-05-28 1919-01-22
+Anders Zorn|1860-02-18 1920-08-22
+Edvard Munch|1863-12-12 1944-01-23
+Frida Kahlo|1907-07-06 1954-07-13
+#1|Historia|född och död
+Gustav Vasa|1496-05-12 1560-09-29
+Karl XII (svenska stilen)|1682-06-17 1718-11-30
+Gustav III|1746-01-24 1792-03-29
+Karl XIV Johan|1763-01-26 1844-03-08
+Oscar II|1829-01-21 1907-12-08
+Gustaf V|1858-06-16 1950-10-29
+Gustaf VI Adolf|1882-11-11 1973-09-15
+Axel Oxenstierna|1583-06-16 1654-08-28
+Napoleon Bonaparte|1769-08-15 1821-05-05
+George Washington|1732-02-22 1799-12-14
+Abraham Lincoln|1809-02-12 1865-04-15
+Benjamin Franklin|1706-01-17 1790-04-17
+Thomas Jefferson|1743-04-13 1826-07-04
+John F. Kennedy|1917-05-29 1963-11-22
+Franklin D. Roosevelt|1882-01-30 1945-04-12
+Olof Palme|1927-01-30 1986-02-28
+Tage Erlander|1901-06-13 1985-06-21
+Anna Lindh|1957-06-19 2003-09-11
+Mahatma Gandhi|1869-10-02 1948-01-30
+Drottning Victoria av Storbritannien|1819-05-24 1901-01-22
+Elizabeth II|1926-04-21 2022-09-08
+Marie-Antoinette|1755-11-02 1793-10-16
+Ludvig XIV|1638-09-05 1715-09-01
+Katarina den stora|1729-05-02 1796-11-17
+Otto von Bismarck|1815-04-01 1898-07-30
+Giuseppe Garibaldi|1807-07-04 1882-06-02
+Martin Luther|1483-11-10 1546-02-18
+Ernest Shackleton|1874-02-15 1922-01-05
+Florence Nightingale|1820-05-12 1910-08-13
+Antoni Gaudí|1852-06-25 1926-06-10
+Prinsessan Diana|1961-07-01 1997-08-31
+#1|Träning och sport|född och död
+Muhammad Ali|1942-01-17 2016-06-03
+Bruce Lee|1940-11-27 1973-07-20
+Roger Bannister, första milen under 4 min|1929-03-23 2018-03-03
+Ayrton Senna|1960-03-21 1994-05-01
+Pelé|1940-10-23 2022-12-29
+Diego Maradona|1960-10-30 2020-11-25
+Eugen Sandow, bodybuildingens fader|1867-04-02 1925-10-14
+Joseph Pilates|1883-12-09 1967-10-09
+Jack LaLanne|1914-09-26 2011-01-23
+Kobe Bryant|1978-08-23 2020-01-26
+Kelvin Kiptum|1999-12-02 2024-02-11
+#1|Historia|start och slut
+Första världskriget|1914-07-28 1918-11-11
+Andra världskriget|1939-09-01 1945-09-02
+Berlinmuren, byggs och faller|1961-08-13 1989-11-09
+Kubakrisen|1962-10-16 1962-10-28
+Slaget om Storbritannien|1940-07-10 1940-10-31
+Slaget vid Stalingrad|1942-08-23 1943-02-02
+Slaget vid Verdun|1916-02-21 1916-12-18
+Slaget vid Somme|1916-07-01 1916-11-18
+Finska vinterkriget|1939-11-30 1940-03-13
+Belägringen av Leningrad|1941-09-08 1944-01-27
+Berlinblockaden|1948-06-24 1949-05-12
+Koreakriget|1950-06-25 1953-07-27
+Falklandskriget|1982-04-02 1982-06-14
+Trettioåriga kriget|1618-05-23 1648-10-24
+Belägringen av Konstantinopel|1453-04-06 1453-05-29
+Sovjetunionen, bildas och upplöses|1922-12-30 1991-12-26
+Östtyskland (DDR)|1949-10-07 1990-10-03
+Titanic, avgång och förlisning|1912-04-10 1912-04-15
+Nürnbergrättegången|1945-11-20 1946-10-01
+Kon-Tiki, avfärd och landstigning|1947-04-28 1947-08-07
+Första världsomseglingen (Magellan och Elcano)|1519-09-20 1522-09-06
+WHO:s nödläge för covid-19|2020-01-30 2023-05-05
+Ever Given blockerar Suezkanalen|2021-03-23 2021-03-29
+John F. Kennedy som president|1961-01-20 1963-11-22
+Richard Nixon som president|1969-01-20 1974-08-09
+Ronald Reagan som president|1981-01-20 1989-01-20
+Barack Obama som president|2009-01-20 2017-01-20
+Margaret Thatcher som premiärminister|1979-05-04 1990-11-28
+Winston Churchills första regering|1940-05-10 1945-07-26
+Angela Merkel som förbundskansler|2005-11-22 2021-12-08
+Tage Erlander som statsminister|1946-10-11 1969-10-14
+Göran Persson som statsminister|1996-03-22 2006-10-06
+Fredrik Reinfeldt som statsminister|2006-10-06 2014-10-03
+Stefan Löfven som statsminister|2014-10-03 2021-11-30
+Magdalena Andersson som statsminister|2021-11-30 2022-10-18
+OS i Berlin|1936-08-01 1936-08-16
+Woodstockfestivalen|1969-08-15 1969-08-18
+#1|Flyg och rymd|start och slut
+Apollo 11, uppskjutning och hemkomst|1969-07-16 1969-07-24
+Apollo 13, uppskjutning och hemkomst|1970-04-11 1970-04-17
+Apollo 8, första färden runt månen|1968-12-21 1968-12-27
+Concorde i linjetrafik|1976-01-21 2003-10-24
+Rymdfärjan, första uppskjutning till sista landning|1981-04-12 2011-07-21
+Rymdstationen Mir|1986-02-20 2001-03-23
+Luftskeppet Hindenburg, första flygning till katastrof|1936-03-04 1937-05-06
+Lindberghs Atlantflygning|1927-05-20 1927-05-21
+Voyager, jorden runt utan tankning|1986-12-14 1986-12-23
+Breitling Orbiter 3, ballong jorden runt|1999-03-01 1999-03-21
+#1|Ekonomi|start och slut
+Coronakraschen, S&P 500 topp till botten|2020-02-19 2020-03-23
+Finanskrisen, Lehman till S&P 500:s botten|2008-09-15 2009-03-09
+IT-kraschen, Nasdaq topp till botten|2000-03-10 2002-10-09
+Depressionen, Dow Jones topp till botten|1929-09-03 1932-07-08
+#1|Flyg och rymd|år, månad, dag
+Bröderna Wrights första flygning|1903-12-17
+Blériot flyger över Engelska kanalen|1909-07-25
+Amelia Earhart påbörjar soloflygningen över Atlanten|1932-05-20
+Ljudvallen bryts av Bell X-1|1947-10-14
+Första jetflygplanet Heinkel He 178 flyger|1939-08-27
+Spitfire flyger första gången|1936-03-05
+DC-3 flyger första gången|1935-12-17
+De Havilland Comet flyger första gången|1949-07-27
+Boeing 367-80, föregångaren till 707, flyger|1954-07-15
+Boeing 727 flyger första gången|1963-02-09
+Boeing 737 flyger första gången|1967-04-09
+Boeing 747 flyger första gången|1969-02-09
+Boeing 757 flyger första gången|1982-02-19
+Boeing 767 flyger första gången|1981-09-26
+Boeing 777 flyger första gången|1994-06-12
+Boeing 787 flyger första gången|2009-12-15
+Concorde flyger första gången|1969-03-02
+Tupolev Tu-144 flyger första gången|1968-12-31
+Airbus A300 flyger första gången|1972-10-28
+Airbus A320 flyger första gången|1987-02-22
+Airbus A330 flyger första gången|1992-11-02
+Airbus A340 flyger första gången|1991-10-25
+Airbus A350 flyger första gången|2013-06-14
+Airbus A380 flyger första gången|2005-04-27
+Saab 29 Tunnan flyger första gången|1948-09-01
+Saab 35 Draken flyger första gången|1955-10-25
+Saab 37 Viggen flyger första gången|1967-02-08
+Saab 39 Gripen flyger första gången|1988-12-09
+SR-71 Blackbird flyger första gången|1964-12-22
+U-2 flyger första gången|1955-08-01
+B-2 Spirit flyger första gången|1989-07-17
+B-52 flyger första gången|1952-04-15
+C-130 Hercules flyger första gången|1954-08-23
+F-22 Raptor flyger första gången|1997-09-07
+F-35A flyger första gången|2006-12-15
+Teneriffaolyckan, två 747:or krockar|1977-03-27
+Linateolyckan, SAS 686|2001-10-08
+Kollisionen över Überlingen|2002-07-01
+Kollisionen över Grand Canyon|1956-06-30
+Nödlandningen på Hudsonfloden|2009-01-15
+MH370 försvinner|2014-03-08
+Air France 447 störtar|2009-06-01
+Concordeolyckan i Paris|2000-07-25
+Gottröraolyckan, SAS 751|1991-12-27
+Chicagokonventionen undertecknas|1944-12-07
+ICAO bildas formellt|1947-04-04
+IATA grundas|1945-04-19
+Eurocontrolkonventionen undertecknas|1960-12-13
+PATCO, amerikanska flygledarstrejken börjar|1981-08-03
+SAS bildas|1946-08-01
+KLM grundas|1919-10-07
+Landvetter flygplats invigs|1977-10-03
+Arlanda flygplats invigs officiellt|1962-04-01
+Gossamer Albatross trampas över Engelska kanalen|1979-06-12
+Solar Impulse 2 fullbordar jorden runt|2016-07-26
+Ingenuity, första motorflygningen på Mars|2021-04-19
+Första bemannade ballongfärden|1783-11-21
+Sputnik 1 skjuts upp|1957-10-04
+Jurij Gagarin i rymden|1961-04-12
+Valentina Teresjkova, första kvinnan i rymden|1963-06-16
+Aleksej Leonov, första rymdpromenaden|1965-03-18
+Månlandningen|1969-07-20
+Voyager 1 skjuts upp|1977-09-05
+Voyager 2 skjuts upp|1977-08-20
+Challengerolyckan|1986-01-28
+Columbiaolyckan|2003-02-01
+Hubbleteleskopet skjuts upp|1990-04-24
+James Webb-teleskopet skjuts upp|2021-12-25
+Första ISS-modulen skjuts upp|1998-11-20
+Philae landar på en komet|2014-11-12
+Perseverance landar på Mars|2021-02-18
+Marcus Wandt skjuts upp till ISS|2024-01-18
+SpaceX första bemannade uppskjutning|2020-05-30
+Artemis I skjuts upp|2022-11-16
+#1|IT|år, månad, dag
+Unixtidens nollpunkt|1970-01-01
+Unixtiden slår i taket för 32 bitar|2038-01-19
+Första meddelandet på ARPANET|1969-10-29
+Tim Berners-Lee föreslår webben|1989-03-12
+Linus Torvalds presenterar Linux|1991-08-25
+Java 1.0 släpps|1996-01-23
+JavaScript presenteras|1995-12-04
+Python publiceras första gången|1991-02-20
+Git, första commit|2005-04-07
+GitHub lanseras|2008-04-10
+Stack Overflow öppnar|2008-09-15
+Dart presenteras|2011-10-10
+Flutter 1.0 släpps|2018-12-04
+Swift presenteras|2014-06-02
+Wikipedia startar|2001-01-15
+Google grundas|1998-09-04
+Facebook startar|2004-02-04
+Första videon på YouTube|2005-04-23
+Första tweeten|2006-03-21
+Spotify lanseras|2008-10-07
+Skype släpps|2003-08-29
+Första iPhone visas upp|2007-01-09
+Första iPhone börjar säljas|2007-06-29
+Microsoft grundas|1975-04-04
+Apple grundas|1976-04-01
+Amazon grundas|1994-07-05
+IBM PC lanseras|1981-08-12
+Macintosh presenteras|1984-01-24
+Windows 95 släpps|1995-08-24
+ENIAC presenteras för pressen|1946-02-14
+Transistorn fungerar första gången|1947-12-16
+Första .com-domänen registreras|1985-03-15
+Firefox 1.0 släpps|2004-11-09
+Chrome släpps|2008-09-02
+Deep Blue slår Kasparov i match|1997-05-11
+AlphaGo mot Lee Sedol, första partiet|2016-03-09
+Attention Is All You Need publiceras|2017-06-12
+ChatGPT släpps|2022-11-30
+GPT-4 släpps|2023-03-14
+#1|Ekonomi|år, månad, dag
+Bitcoins whitepaper publiceras|2008-10-31
+Bitcoins första block|2009-01-03
+Bitcoin Pizza Day|2010-05-22
+Bitcoins första halvering|2012-11-28
+Bitcoins andra halvering|2016-07-09
+Bitcoins tredje halvering|2020-05-11
+Bitcoins fjärde halvering|2024-04-20
+Ethereum lanseras|2015-07-30
+Ethereum byter till proof of stake|2022-09-15
+FTX ansöker om konkurs|2022-11-11
+USA godkänner spot-ETF:er för bitcoin|2024-01-10
+Dow Jones Industrial Average börjar beräknas|1896-05-26
+S&P 500 i dagens form lanseras|1957-03-04
+Nasdaq öppnar|1971-02-08
+Buttonwoodavtalet, New York-börsens födelse|1792-05-17
+Svarta torsdagen|1929-10-24
+Svarta måndagen|1987-10-19
+Nixon stoppar guldväxlingen av dollarn|1971-08-15
+Flash crash på New York-börsen|2010-05-06
+Oljepriset blir negativt|2020-04-20
+Nvidia grundas|1993-04-05
+Nvidia börsnoteras|1999-01-22
+Nvidias aktiesplit 10:1 börjar handlas|2024-06-10
+AMD grundas|1969-05-01
+TSMC grundas|1987-02-21
+Intel grundas|1968-07-18
+Micron grundas|1978-10-05
+Apple börsnoteras|1980-12-12
+Microsoft börsnoteras|1986-03-13
+Amazon börsnoteras|1997-05-15
+Google börsnoteras|2004-08-19
+Facebook börsnoteras|2012-05-18
+Tesla börsnoteras|2010-06-29
+Warren Buffett tar kontroll över Berkshire Hathaway|1965-05-10
+Eurosedlar och mynt införs|2002-01-01
+Euron införs som valuta|1999-01-01
+Sveriges riksbank grundas|1668-09-17
+Kronan får flytande kurs|1992-11-19
+Sverige röstar nej till euron|2003-09-14
+ISK införs i Sverige|2012-01-01
+#1|Vetenskap|år, månad, dag
+Newtons Principia publiceras|1687-07-05
+Om arternas uppkomst publiceras|1859-11-24
+Einstein lägger fram den allmänna relativitetsteorins fältekvationer|1915-11-25
+Penicillinet upptäcks|1928-09-28
+DNA:s struktur publiceras|1953-04-25
+Första hjärttransplantationen|1967-12-03
+Fåret Dolly föds|1996-07-05
+Higgspartikeln tillkännages|2012-07-04
+Gravitationsvågor uppmäts första gången|2015-09-14
+LHC vid Cern startas|2008-09-10
+De första Nobelprisen delas ut|1901-12-10
+#1|Filosofi och psykologi|år, månad, dag
+Freuds Drömtydning ges ut|1899-11-04
+Milgrams lydnadsexperiment börjar|1961-08-07
+Nietzsche bryter samman i Turin|1889-01-03
+Kommunistiska manifestet ges ut|1848-02-21
+Wealth of Nations ges ut|1776-03-09
+FN antar de mänskliga rättigheterna|1948-12-10
+Luthers 95 teser|1517-10-31
+#1|Göteborg och Chalmers|år, månad, dag
+Göteborgs stadsprivilegier|1621-06-04
+Chalmers öppnar|1829-11-05
+Chalmers blir en stiftelse|1994-07-01
+Liseberg öppnar|1923-05-08
+Göta kanal invigs i sin helhet|1832-09-26
+#1|Svensk historia|år, månad, dag
+Stockholms blodbad börjar|1520-11-08
+Gustav Vasa väljs till kung|1523-06-06
+Regalskeppet Vasa sjunker|1628-08-10
+Slaget vid Breitenfeld (nya stilen)|1631-09-17
+Slaget vid Poltava (nya stilen)|1709-07-08
+Tryckfrihetsförordningen antas|1766-12-02
+Regeringsformen efter kuppen mot Gustav IV Adolf antas|1809-06-06
+Första riksdagsvalet där kvinnor fick rösta börjar|1921-09-10
+Ådalshändelserna|1931-05-14
+Högertrafikomläggningen|1967-09-03
+ABBA vinner med Waterloo|1974-04-06
+Sverige röstar ja till EU|1994-11-13
+Sverige går med i EU|1995-01-01
+Estonia förliser|1994-09-28
+Öresundsbron invigs|2000-07-01
+Sverige går med i Nato|2024-03-07
+Loreen vinner med Euphoria|2012-05-26
+Loreen vinner med Tattoo|2023-05-13
+Kronprinsessan Victoria föds|1977-07-14
+#1|Historia|år, månad, dag
+Slaget vid Hastings|1066-10-14
+Magna Carta|1215-06-15
+Columbus når Amerika|1492-10-12
+USA:s självständighetsförklaring|1776-07-04
+Stormningen av Bastiljen|1789-07-14
+Slaget vid Waterloo|1815-06-18
+Norges grundlag|1814-05-17
+Suezkanalen öppnar|1869-11-17
+Krakatoas stora utbrott|1883-08-27
+Frihetsgudinnan invigs|1886-10-28
+Eiffeltornet invigs|1889-03-31
+Jordbävningen i San Francisco|1906-04-18
+Tunguskahändelsen|1908-06-30
+Amundsen når Sydpolen|1911-12-14
+Skotten i Sarajevo|1914-06-28
+Panamakanalen öppnar|1914-08-15
+Oktoberrevolutionen (nya stilen)|1917-11-07
+Finlands självständighet|1917-12-06
+Versaillesfreden undertecknas|1919-06-28
+Golden Gate-bron öppnar|1937-05-27
+Pearl Harbor|1941-12-07
+D-dagen|1944-06-06
+Atombomben över Hiroshima|1945-08-06
+FN bildas|1945-10-24
+Nato bildas|1949-04-04
+Mount Everest bestigs|1953-05-29
+Rosa Parks vägrar resa sig|1955-12-01
+Romfördraget undertecknas|1957-03-25
+Martin Luther Kings I have a dream|1963-08-28
+Tjernobylolyckan|1986-04-26
+Nelson Mandela friges|1990-02-11
+Maastrichtfördraget undertecknas|1992-02-07
+11 september-attackerna|2001-09-11
+Tsunamin i Indiska oceanen|2004-12-26
+Burj Khalifa invigs|2010-01-04
+Brexitomröstningen|2016-06-23
+Storbritannien lämnar EU|2020-01-31
+Rysslands fullskaliga invasion av Ukraina|2022-02-24
+#1|Italien|år, månad, dag
+Italien enas till ett kungarike|1861-03-17
+Rom intas och Italien enas helt|1870-09-20
+Italien röstar för republik|1946-06-02
+#1|Mode|år, månad, dag
+Levi's patent på nitade jeans|1873-05-20
+Diors New Look visas|1947-02-12
+Bikinin visas upp första gången|1946-07-05
+#1|Träning och sport|år, månad, dag
+Första moderna olympiska spelen öppnar|1896-04-06
+Första milen under 4 minuter|1954-05-06
+VM-finalen Sverige mot Brasilien|1958-06-29
+Björn Borg vinner sin första Wimbledontitel|1976-07-03
+Sverige tar VM-brons i USA|1994-07-16
+Usain Bolt springer 100 m på 9,58|2009-08-16
+Zlatans bicykleta mot England|2012-11-14
+Alex Honnold friklättrar El Capitan utan rep|2017-06-03
+Kipchoge springer maran under 2 timmar|2019-10-12
+Kiptum springer maran på 2.00.35|2023-10-08
+Hafthor Björnsson marklyfter 501 kg|2020-05-02
+#1|Film och spel|år, månad, dag
+Bröderna Lumières första biovisning|1895-12-28
+D&D 5e, Player's Handbook|2014-08-19
+Reviderade D&D 5e, nya Player's Handbook|2024-09-17
+Baldur's Gate 3 släpps|2023-08-03
+Critical Role, första avsnittet|2015-03-12
+Magic: The Gathering släpps|1993-08-05
+Bilbo ges ut|1937-09-21
+Sagan om ringen ges ut|1954-07-29
+Första Harry Potter-boken|1997-06-26
+Super Mario Bros. släpps|1985-09-13
+The Legend of Zelda släpps|1986-02-21
+Pokémon Red och Green släpps|1996-02-27
+Half-Life släpps|1998-11-19
+World of Warcraft släpps|2004-11-23
+Minecraft 1.0 släpps|2011-11-18
+Skyrim släpps|2011-11-11
+GTA V släpps|2013-09-17
+The Witcher 3 släpps|2015-05-19
+Elden Ring släpps|2022-02-25
+Game of Thrones har premiär|2011-04-17
+Stranger Things har premiär|2016-07-15
+#1|Historia|tre årtal
+Franska revolutionen, Napoleon blir kejsare, Waterloo|1789 1804 1815
+Romtraktaten, Maastricht, euromynten|1957 1992 2002
+EU växer: Sverige, tio nya länder, Kroatien|1995 2004 2013
+Italien enas, Rom blir huvudstad, republik|1861 1871 1946
+Tjernobyl, Berlinmurens fall, Sovjets upplösning|1986 1989 1991
+#1|Svensk historia|tre årtal
+Breitenfeld, Lützen, Poltava|1631 1632 1709
+Vasa sjunker, återfinns, bärgas|1628 1956 1961
+Sverige: EU, nej till euron, Nato|1995 2003 2024
+Uppsala universitet, Lunds universitet, KTH|1477 1666 1827
+Göteborg, Chalmers, Göteborgs högskola|1621 1829 1891
+ABBA: Waterloo, sista albumet före pausen, Voyage|1974 1981 2021
+Stockholms-OS, fotbolls-VM i Sverige, fotbolls-EM i Sverige|1912 1958 1992
+#1|Flyg och rymd|tre årtal
+Wright, månlandningen, A380|1903 1969 2005
+Concorde: första flygning, linjetrafik, sista flygning|1969 1976 2003
+Boeings första flygningar: 737, 747, 777|1967 1969 1994
+Airbus första flygningar: A300, A320, A380|1972 1987 2005
+Saabs första flygningar: Draken, Viggen, Gripen|1955 1967 1988
+Apollo 8, 11 och 17|1968 1969 1972
+Rymdfärjan: första flygning, Challenger, Columbia|1981 1986 2003
+Bemannade premiärer: Sovjet, Kina, SpaceX|1961 2003 2020
+#1|IT|tre årtal
+Unix, Linux, Git|1969 1991 2005
+C++, Java, Dart|1985 1995 2011
+Python, JavaScript, Swift|1991 1995 2014
+ARPANET, TCP/IP, webben öppnas|1969 1983 1991
+iPhone, iPad, Apple Watch|2007 2010 2015
+Windows 95, XP och 10|1995 2001 2015
+Apple grundas, Macintosh, iPhone|1976 1984 2007
+Google, Facebook, Twitter|1998 2004 2006
+Turingtestet, Dartmouthkonferensen, Transformer|1950 1956 2017
+Deep Blue, AlphaGo, ChatGPT|1997 2016 2022
+#1|Ekonomi|tre årtal
+Börskrascher: Svarta torsdagen, Svarta måndagen, Lehman|1929 1987 2008
+Bretton Woods, Nixonchocken, euron|1944 1971 1999
+Vanguards indexfond, första USA-ETF:en SPY, bitcoin-ETF i USA|1976 1993 2024
+Bitcoinhalveringar: ett, två, tre|2012 2016 2020
+Apple grundas, börsnoteras, når 1 biljon dollar|1976 1980 2018
+Nvidia grundas, börsnoteras, når 1 biljon dollar|1993 1999 2023
+#1|Filosofi och psykologi|tre årtal
+Kants tre kritiker|1781 1788 1790
+Nietzsche: Zarathustra, Bortom gott och ont, Moralens härstamning|1883 1886 1887
+Wundts laboratorium, Drömtydning, behaviorismens manifest|1879 1899 1913
+Maslows behovstrappa, Milgram publicerar, Stanfordexperimentet|1943 1963 1971
+Popper, Rawls, Kahneman: huvudverken|1934 1971 2011
+#1|Vetenskap|tre årtal
+Kalkylens födelse: Leibniz, Newton, Cauchy|1684 1687 1821
+Einstein: speciell relativitet, allmän relativitet, Nobelpriset|1905 1915 1921
+Nobelpris i fysik: Planck, Einstein, Bohr|1918 1921 1922
+DNA:s struktur, Dolly, människans genom klart|1953 1996 2003
+#1|Film och spel|tre årtal
+D&D, AD&D, femte utgåvan|1974 1977 2014
+D&D 3, 4 och 5|2000 2008 2014
+Sagan om ringen-filmerna|2001 2002 2003
+Hobbitfilmerna|2012 2013 2014
+Star Wars, originaltrilogin|1977 1980 1983
+Star Wars, prequeltrilogin|1999 2002 2005
+Star Wars, uppföljarna|2015 2017 2019
+Matrix, första, Reloaded, Resurrections|1999 2003 2021
+Terminator 1, 2 och 3|1984 1991 2003
+Alien 1, 2 och 3|1979 1986 1992
+Toy Story 1, 2 och 3|1995 1999 2010
+Jurassic Park 1, 2 och 3|1993 1997 2001
+The Dark Knight-trilogin|2005 2008 2012
+Indiana Jones 1, 2 och 3|1981 1984 1989
+Tillbaka till framtiden-trilogin|1985 1989 1990
+Gudfadern 1, 2 och 3|1972 1974 1990
+Avatarfilmerna|2009 2022 2025
+Dune: Lynch, Villeneuve 1 och 2|1984 2021 2024
+Effektmilstolpar: Tron, Jurassic Park, Avatar|1982 1993 2009
+Nintendo 64, Wii, Switch|1996 2006 2017
+Playstation 1, 2 och 5 i Japan|1994 2000 2020
+#1|Mode|tre årtal
+Chanel: första butiken, No 5, lilla svarta|1910 1921 1926
+#1|Träning och sport|tre årtal
+Förstabestigningar: Annapurna, Everest, K2|1950 1953 1954
+OS: Stockholm, Berlin, Rom|1912 1936 1960
+#1|Kultur|tre årtal
+Mozart: Figaros bröllop, Don Giovanni, Trollflöjten|1786 1787 1791
+Pippi Långstrump, Bröderna Lejonhjärta, Ronja|1945 1973 1981
+#1|IT|årtal
+Turings artikel om beräkningsbara tal|1936
+Fortran släpps|1957
+Lisp, första artikeln publiceras|1960
+Simula 67, första objektorienterade språket|1967
+C skapas|1972
+SQL standardiseras av ANSI|1986
+HTML5 blir standard|2014
+Intel 4004, första mikroprocessorn|1971
+Första e-postmeddelandet mellan datorer|1971
+Mus och fönster visas i The Mother of All Demos|1968
+Designmönsterboken av Gang of Four|1994
+Tidwells Designing Interfaces, första utgåvan|2005
+Coopers About Face, första utgåvan|1995
+Photoshop 1.0|1990
+Blender blir öppen källkod|2002
+Blu-ray lanseras|2006
+Bluetooth 1.0|1999
+USB 1.0|1996
+CD-skivan börjar säljas|1982
+Kakan (cookie) uppfinns för webbläsare|1994
+Docker släpps|2013
+Raspberry Pi släpps|2012
+Unreal Engine visas i spelet Unreal|1998
+Unity släpps|2005
+Tetris skapas|1984
+Pong släpps|1972
+Pac-Man släpps|1980
+Doom släpps|1993
+#1|Ekonomi|årtal
+Investor AB grundas|1916
+Stockholms Enskilda Bank grundas|1856
+Hollands ostindiska kompani grundas|1602
+Tulpanmanin kraschar|1637
+Söderhavsbubblan|1720
+Svenska fastighetskrisen, räntan når 500 procent|1992
+Handelsbanken grundas|1871
+Volvo grundas|1927
+Ericsson grundas|1876
+IKEA grundas|1943
+H&M grundas|1947
+Atlas Copco grundas|1873
+SKF grundas|1907
+Saab grundas|1937
+ASML grundas|1984
+Lam Research grundas|1980
+Arm grundas|1990
+Samsung grundas|1938
+Coca-Cola skapas|1886
+Boeing grundas|1916
+Toyota Motor grundas|1937
+Black-Scholes publiceras|1973
+The Intelligent Investor ges ut|1949
+Security Analysis ges ut|1934
+Capital Asset Pricing Model publiceras av Sharpe|1964
+Markowitz portföljteori publiceras|1952
+Allmänna pensionsfonden AP1 startar|1960
+Premiepensionens första fondval|2000
+Goldmyntfotens slut i Sverige|1931
+Renaissance Technologies grundas|1982
+#1|Filosofi och psykologi|årtal
+Descartes Discours, Jag tänker alltså är jag|1637
+Spinozas Etik ges ut|1677
+Humes Treatise, första delen|1739
+Rousseaus Om samhällsfördraget|1762
+Hegels Andens fenomenologi|1807
+Schopenhauers Världen som vilja och föreställning|1818
+Kierkegaards Antingen eller|1843
+Mills On Liberty|1859
+Kapitalet, första bandet|1867
+Wittgensteins Tractatus ges ut på tyska|1921
+Heideggers Vara och tid|1927
+Sartres Varat och intet|1943
+Camus Främlingen|1942
+Beauvoirs Det andra könet|1949
+Arendts Den banala ondskan|1963
+Nozicks Anarki, stat och utopi|1974
+Machiavellis Fursten trycks|1532
+Hobbes Leviathan|1651
+Kuhns De vetenskapliga revolutionernas struktur|1962
+Turings artikel om imitationsspelet|1950
+Frankls Livet måste ha mening|1946
+Kahneman och Tversky, prospect theory|1979
+Aschs konformitetsexperiment, första artikeln|1951
+DSM, första utgåvan|1952
+Pavlov får Nobelpriset|1904
+Ebbinghaus publicerar glömskekurvan|1885
+Csikszentmihalyis Flow ges ut|1990
+#1|Matematik|årtal
+Eulers lösning på Königsbergs broar|1736
+Euler presenterar lösningen på Baselproblemet|1735
+Riemannhypotesen formuleras|1859
+Hilberts 23 problem|1900
+Gödels ofullständighetssatser|1931
+Fermats stora sats bevisas slutgiltigt av Wiles|1995
+Fyrfärgssatsen bevisas|1976
+Poincarés förmodan, Perelmans första artikel|2002
+Hamilton upptäcker kvaternionerna|1843
+Första Fieldsmedaljen|1936
+RSA-algoritmen beskrivs|1977
+Hardy och Ramanujans taxital|1729
+#1|Vetenskap|årtal
+Celsius föreslår sin temperaturskala|1742
+Linnés Systema Naturae|1735
+Volta uppfinner batteriet|1800
+Faraday upptäcker induktion|1831
+Mendelejevs periodiska system|1869
+Röntgen upptäcker röntgenstrålarna|1895
+Elektronen upptäcks|1897
+Planck inför kvanta|1900
+Neutronen upptäcks|1932
+Wegener presenterar kontinentaldriften|1912
+Pluto upptäcks|1930
+Pluto blir dvärgplanet|2006
+Cern grundas|1954
+Nobels testamente skrivs under|1895
+Nobel patenterar dynamiten|1867
+#1|Flyg och rymd|årtal
+Första fallskärmshoppet från flygplan|1912
+Croydon får världens första flygledartorn|1920
+Radar demonstreras av Watson-Watt|1935
+Airbus grundas|1970
+Ryanair grundas|1984
+Norwegian grundas|1993
+Eurocontrol MUAC i Maastricht börjar arbeta|1972
+Flygvapnet bildas i Sverige|1926
+Bromma flygplats invigs|1936
+Torslanda flygplats invigs|1923
+Schiphol tas i bruk som flygfält|1916
+Heathrow öppnar för civil trafik|1946
+Boeing 737 MAX får flygförbud|2019
+NASA grundas|1958
+SpaceX grundas|2002
+Falcon 1 når omloppsbana|2008
+#1|Flyg och rymd|värde
+Transponderkod för radiobortfall|7600
+Transponderkod för kapning|7500
+Transponderkod för nödläge|7700
+En nautisk mil i meter|1852
+Jordens avplattning i WGS 84, ett genom|298,257223563
+#1|Göteborg|årtal
+Göteborgs första spårvagn, dragen av häst|1879
+Feskekôrka öppnar|1874
+IFK Göteborg grundas|1904
+Älvsborgsbron invigs|1966
+Götaälvbron öppnar|1939
+Hisingsbron öppnar|2021
+Ullevi invigs|1958
+Scandinavium öppnar|1971
+Poseidon på Götaplatsen invigs|1931
+Way Out West hålls första gången|2007
+#1|Svensk historia|årtal
+Kalmarunionen bildas|1397
+Engelbrektsupproret börjar|1434
+Freden i Roskilde|1658
+Freden i Nystad|1721
+Sverige förlorar Finland|1809
+Folkskolan införs|1842
+Första svenska allmänna järnvägen öppnar|1856
+Unionen med Norge upplöses|1905
+Allmän rösträtt, första beslutet|1918
+Kärnkraftsomröstningen|1980
+Enkammarriksdagen börjar|1971
+Kyrkan skiljs från staten|2000
+Almedalsveckans första tal av Palme|1968
+#1|Historia|årtal
+Romarrikets fall i väst|0476
+Karl den store kröns|0800
+Vikingarnas plundring av Lindisfarne|0793
+Digerdöden når Europa|1347
+Marco Polo föds|1254
+Westfaliska freden|1648
+Lissabons jordbävning|1755
+USA:s konstitution undertecknas|1787
+Slaget vid Trafalgar|1805
+Slaveriet avskaffas i USA|1865
+Hawaii blir amerikansk delstat|1959
+Irans islamiska revolution|1979
+Schengenavtalet undertecknas|1985
+#1|Film och spel|årtal
+Metropolis har premiär|1927
+King Kong har premiär|1933
+Första filmen med ljud, The Jazz Singer|1927
+Trollkarlen från Oz har premiär|1939
+2001: Ett rymdäventyr har premiär|1968
+Industrial Light and Magic grundas|1975
+Pixar blir eget bolag|1986
+Weta Digital grundas|1993
+Första Oscarsgalan|1929
+Första Dragon Magazine|1976
+D&D, Tomb of Horrors ges ut|1978
+Dragonlance, första modulen|1984
+Eberron lanseras|2004
+Curse of Strahd ges ut|2016
+Pathfinder, första utgåvan|2009
+Call of Cthulhu, första utgåvan|1981
+Drakar och Demoner, första utgåvan|1982
+Vampire: The Masquerade|1991
+Warhammer 40 000, första utgåvan|1987
+#1|Film och spel|värde
+4K UHD i pixlar på höjden|2160
+HD i pixlar på höjden|1080
+#1|Mode|årtal
+Burberry grundas|1856
+Hermès grundas|1837
+Gucci grundas|1921
+Prada grundas|1913
+Ralph Lauren startar|1967
+Brooks Brothers grundas|1818
+Barbour grundas|1894
+Lacostes krokodilpikétröja|1933
+Omega Speedmaster lanseras|1957
+#1|Mat och träning|årtal
+Guide Michelin, första utgåvan|1900
+Margheritapizzan enligt legenden|1889
+Nutella lanseras|1964
+Första Tour de France|1903
+Vasaloppet körs första gången|1922
+Göteborgsvarvet springs första gången|1980
+Första Mr. Olympia|1965
+Pumping Iron har premiär|1977
+Kreatin upptäcks av Chevreul|1832
+CrossFit grundas som företag|2000
+#1|Kultur|årtal
+Shakespeares First Folio|1623
+Don Quijote, första delen|1605
+Frankenstein ges ut|1818
+Dracula ges ut|1897
+Brott och straff ges ut|1866
+Sagan om ringen översätts till svenska|1959
+Mona Lisa stjäls|1911
+Beethovens nia uruppförs|1824
+Louvren öppnar som museum|1793
+#1|Mat och träning|värde
+En kilokalori i joule|4184
+#1|Film och spel|år och månad
+After Effects 1.0 släpps|1993-01
+#1|IT|år och månad
+Moores lag publiceras|1965-04
+Shannons informationsteori publiceras, första delen|1948-07
+Codds artikel om relationsdatabaser|1970-06
+Dijkstras Go To Considered Harmful|1968-03
+Backpropagation i Nature, Rumelhart och Hinton|1986-10
+Turings artikel om tänkande maskiner|1950-10
+#1|Filosofi och psykologi|år och månad
+Millers Det magiska talet sju|1956-03
+Milgrams lydnadsstudie publiceras|1963-10
+Maslows behovstrappa publiceras|1943-07
+#1|Mode|år och månad
+Vogue, första numret|1892-12
+#1|Kultur|år och månad
+National Geographic, första numret|1888-10
+#1|Matematik|första 16 siffrorna
+Pi, π|3,141592653589793
+Eulers tal, e|2,718281828459045
+Gyllene snittet, φ|1,618033988749894
+Roten ur 2|1,414213562373095
+Roten ur 3|1,732050807568877
+Roten ur 5|2,236067977499789
+Roten ur 7|2,645751311064590
+Roten ur 10|3,162277660168379
+Naturliga logaritmen av 2|0,693147180559945
+Naturliga logaritmen av 10|2,302585092994045
+Eulers konstant, γ|0,577215664901532
+Catalans konstant|0,915965594177219
+Apérys konstant, ζ(3)|1,202056903159594
+Baselproblemet, π²/6|1,644934066848226
+Pi i kvadrat|9,869604401089358
+Roten ur pi, Gaussintegralen|1,772453850905516
+Roten ur 2π|2,506628274631000
+Normalfördelningens topp, 1/√(2π)|0,398942280401432
+Gelfonds konstant, e upphöjt till π|23,14069263277926
+π upphöjt till e|22,45915771836104
+Tau, 2π|6,283185307179586
+Ett genom pi|0,318309886183790
+Ett genom e|0,367879441171442
+Tiologaritmen av 2|0,301029995663981
+Tvålogaritmen av 10|3,321928094887362
+Tvålogaritmen av 3|1,584962500721156
+Khinchins konstant|2,685452001065306
+Feigenbaums konstant δ|4,669201609102990
+Feigenbaums konstant α|2,502907875095892
+Silversnittet, 1 + √2|2,414213562373095
+Plasttalet, x³ = x + 1|1,324717957244746
+Omegakonstanten, x·eˣ = 1|0,567143290409783
+Ramanujan-Soldners konstant|1,451369234883381
+Gelfond-Schneiders konstant, 2 upphöjt till √2|2,665144142690225
+Kubikroten ur 2, kubens fördubbling|1,259921049894873
+Dottietalet, cos x = x|0,739085133215160
+Sinus av 45 grader|0,707106781186547
+Sinus av 60 grader|0,866025403784438
+Pi genom 4, Leibniz serie|0,785398163397448
+Roten ur e|1,648721270700128
+e i kvadrat|7,389056098930650
+Halvtonssteget, tolfte roten ur 2|1,059463094359295
+En radian i grader|57,29577951308232
+En grad i radianer|0,017453292519943
+Gyllene vinkeln i grader|137,5077640500378
+Kvadratroten ur φ|1,272019649514068
+#2|Matematik|första 12 siffrorna
+Roten ur 6|2,44948974278
+Roten ur 8|2,82842712474
+Roten ur 11|3,31662479035
+Roten ur 13|3,60555127546
+Roten ur 15|3,87298334620
+Roten ur 17|4,12310562561
+Roten ur 19|4,35889894354
+Naturliga logaritmen av 3|1,09861228866
+Naturliga logaritmen av 5|1,60943791243
+Naturliga logaritmen av 7|1,94591014905
+e upphöjt till 3|20,0855369231
+e upphöjt till 4|54,5981500331
+Tangens av 1 radian|1,55740772465
+Sinus av 1 radian|0,84147098480
+Cosinus av 1 radian|0,54030230586
+Arkustangens av 2|1,10714871779
+Kubikroten ur 3|1,44224957030
+Pi i kubik|31,0062766802
+ζ(5)|1,03692775514
+Tvålogaritmen av 5|2,32192809488
+#1|IT|tvåpotens
+2¹⁰|1024
+2²⁴|16777216
+2³⁰|1073741824
+Antal IPv4-adresser, 2³²|4294967296
+2⁵⁰|1125899906842624
+#2|IT|tvåpotens
+2¹¹|2048
+2¹²|4096
+2¹³|8192
+2¹⁷|131072
+2¹⁸|262144
+2¹⁹|524288
+2²⁵|33554432
+2²⁶|67108864
+2³¹|2147483648
+2³³|8589934592
+2³⁷|137438953472
+2³⁸|274877906944
+2³⁹|549755813888
+2⁵¹|2251799813685248
+2⁵²|4503599627370496
+2⁵³|9007199254740992
+#1|IT|värde
+Största säkra heltalet i JavaScript, 2⁵³ − 1|9007199254740991
+Största int i Java, 2³¹ − 1|2147483647
+#1|Matematik|fakultet
+7!|5040
+9!|362880
+11!|39916800
+13!|6227020800
+18!|6402373705728000
+#1|Matematik|värde
+Fjärde perfekta talet|8128
+Femte perfekta talet|33550336
+Sjätte perfekta talet|8589869056
+Sjunde perfekta talet|137438691328
+Antal möjliga bridgehänder|635013559600
+Antal primtal under en miljard|50847534
+#1|Fysik|mantissan, tiopotensen utelämnad
+Elementarladdningen|1,602176634
+Protonens massa|1,67262192595
+Neutronens massa|1,67492750056
+Atommassenheten|1,66053906892
+Stefan-Boltzmanns konstant|5,670374419
+Bohrradien|5,29177210544
+Plancks reducerade konstant|1,054571817
+Josephsonkonstanten|483597,8484
+Gravitationskonstanten|6,67430
+Permeabiliteten i vakuum|1,25663706127
+Wiens förskjutningskonstant|2,897771955
+Comptonvåglängden|2,42631023538
+Magnetiska flödeskvantumet|2,067833848
+Myonens massa|1,883531627
+Konduktanskvantumet|7,748091729
+#1|Fysik|värde i SI-enheter
+Allmänna gaskonstanten|8,314462618
+Inversen av finstrukturkonstanten|137,035999177
+Von Klitzings konstant|25812,80745
+Tyngdaccelerationen, standardvärde|9,80665
+Faradays konstant|96485,33212
+Vakuums impedans|376,730313412
+#1|Fysik|m/s
+Ljusets hastighet i vakuum|299792458,0
+#1|Fysik|meter
+Ett ljusår|9460730472580800
+Astronomiska enheten|149597870700
+#1|Fysik|Hz
+Cesiumfrekvensen som definierar sekunden|9192631770
+#1|Flyg och rymd|hPa
+Standardlufttryck, QNE|1013,25
+#1|Flyg och rymd|m/s
+Ljudets hastighet vid havsnivå enligt ISA|340,294
+#1|Flyg och rymd|MHz
+Internationella nödfrekvensen|121,500
+Militära nödfrekvensen|243,000
+VHF-bandet för flygradio, från och till|118,000 136,975
+ILS localizer, lägsta och högsta frekvens|108,10 111,95
+#1|Flyg och rymd|fot
+En nautisk mil i fot|6076,1155
+#1|Flyg och rymd|liter
+En amerikansk gallon|3,785411784
+En brittisk gallon|4,54609
+#1|Flyg och rymd|kg/m³
+Luftens densitet vid havsnivå enligt ISA|1,225
+#1|Flyg och rymd|km
+Jordens omkrets vid ekvatorn|40075,017
+Medelavståndet till månen|384400
+Jupiters diameter vid ekvatorn|142984
+Saturnus diameter vid ekvatorn|120536
+#1|Flyg och rymd|km³/s²
+Jordens gravitationsparameter GM|398600,4418
+#1|Flyg och rymd|dygn
+Tropiska året|365,24219
+Synodiska månaden, nymåne till nymåne|29,530589
+#1|Fysik|gram
+Ett skålpund (pound)|453,59237
+#1|Fysik|watt
+En metrisk hästkraft|735,49875
+#1|IT|sekunder
+Sekunder på en vecka|604800
+Sekunder på ett vanligt år|31536000
+Sekunder på ett skottår|31622400
+#1|Film och spel|pixlar
+Full HD, bredd och höjd|1920 1080
+UHD 4K, bredd och höjd|3840 2160
+UHD 8K, bredd och höjd|7680 4320
+DCI 4K, bredd och höjd|4096 2160
+#1|Film och spel|bildrutor
+Bildrutor i en tvåtimmarsfilm med 24 rutor per sekund|172800
+#1|Film och spel|XP
+D&D 5e, XP för nivå 4|2700
+D&D 5e, XP för nivå 5|6500
+D&D 5e, XP för nivå 12|100000
+D&D 5e, XP för nivå 13|120000
+D&D 5e, XP för nivå 14|140000
+D&D 5e, XP för nivå 15|165000
+D&D 5e, XP för nivå 16|195000
+D&D 5e, XP för nivå 17|225000
+D&D 5e, XP för nivå 18|265000
+D&D 5e, XP för nivå 19|305000
+D&D 5e, XP för nivå 20|355000
+D&D 5e, XP för nivå 6 och 7|14000 23000
+D&D 5e, XP för nivå 8 och 9|34000 48000
+D&D 5e, XP för nivå 10 och 11|64000 85000
+#2|Ekonomi|kronor
+1000 kr i 10 år med 4 % per år|1480,24
+1000 kr i 15 år med 4 % per år|1800,94
+1000 kr i 20 år med 4 % per år|2191,12
+1000 kr i 25 år med 4 % per år|2665,84
+1000 kr i 30 år med 4 % per år|3243,40
+1000 kr i 40 år med 4 % per år|4801,02
+1000 kr i 10 år med 5 % per år|1628,89
+1000 kr i 15 år med 5 % per år|2078,93
+1000 kr i 20 år med 5 % per år|2653,30
+1000 kr i 25 år med 5 % per år|3386,35
+1000 kr i 30 år med 5 % per år|4321,94
+1000 kr i 40 år med 5 % per år|7039,99
+1000 kr i 10 år med 6 % per år|1790,85
+1000 kr i 15 år med 6 % per år|2396,56
+1000 kr i 20 år med 6 % per år|3207,14
+1000 kr i 25 år med 6 % per år|4291,87
+1000 kr i 30 år med 6 % per år|5743,49
+1000 kr i 10 år med 9 % per år|2367,36
+1000 kr i 15 år med 9 % per år|3642,48
+1000 kr i 20 år med 9 % per år|5604,41
+1000 kr i 25 år med 9 % per år|8623,08
+1000 kr i 10 år med 11 % per år|2839,42
+1000 kr i 15 år med 11 % per år|4784,59
+1000 kr i 20 år med 11 % per år|8062,31
+1000 kr i 10 år med 12 % per år|3105,85
+1000 kr i 15 år med 12 % per år|5473,57
+1000 kr i 20 år med 12 % per år|9646,29
+1000 kr i 10 år med 13 % per år|3394,57
+1000 kr i 15 år med 13 % per år|6254,27
+1000 kr i 40 år med 13 % per år|132781,55
+1000 kr i 10 år med 14 % per år|3707,22
+1000 kr i 15 år med 14 % per år|7137,94
+1000 kr i 40 år med 14 % per år|188883,51
+1000 kr i 10 år med 15 % per år|4045,56
+1000 kr i 15 år med 15 % per år|8137,06
+1000 kr i 40 år med 15 % per år|267863,55
+#1|Ekonomi|kronor
+1000 kr i 10 år med 7 % per år|1967,15
+1000 kr i 15 år med 7 % per år|2759,03
+1000 kr i 20 år med 7 % per år|3869,68
+1000 kr i 25 år med 7 % per år|5427,43
+1000 kr i 30 år med 7 % per år|7612,26
+1000 kr i 10 år med 8 % per år|2158,92
+1000 kr i 15 år med 8 % per år|3172,17
+1000 kr i 20 år med 8 % per år|4660,96
+1000 kr i 25 år med 8 % per år|6848,48
+1000 kr i 10 år med 10 % per år|2593,74
+1000 kr i 15 år med 10 % per år|4177,25
+1000 kr i 20 år med 10 % per år|6727,50
+#2|Geografi|yta i km²
+Afghanistan, yta|652230
+Benin, yta|112622
+Burkina Faso, yta|272967
+Bangladesh, yta|147570
+Brunei, yta|5765
+Botswana, yta|582000
+Centralafrikanska republiken, yta|622984
+Chile, yta|756102
+Elfenbenskusten, yta|322463
+Kamerun, yta|475442
+Kongo-Brazzaville, yta|342000
+Komorerna, yta|1862
+Kap Verde, yta|4033
+Kuba, yta|109884
+Ecuador, yta|276841
+Eritrea, yta|117600
+Gabon, yta|267668
+Ghana, yta|238533
+Guinea, yta|245857
+Guatemala, yta|108889
+Guyana, yta|214969
+Honduras, yta|112492
+Irak, yta|438317
+Japan, yta|377930
+Kenya, yta|580367
+Kirgizistan, yta|199951
+Kambodja, yta|181035
+Sydkorea, yta|100210
+Laos, yta|236800
+Liberia, yta|111369
+Marocko, yta|446550
+Madagaskar, yta|587041
+Myanmar, yta|676578
+Moçambique, yta|801590
+Mauritius, yta|2040
+Malawi, yta|118484
+Malaysia, yta|330803
+Namibia, yta|825615
+Nigeria, yta|923768
+Nicaragua, yta|130373
+Nepal, yta|147181
+Nya Zeeland, yta|270467
+Oman, yta|309500
+Pakistan, yta|881912
+Filippinerna, yta|342353
+Papua Nya Guinea, yta|462840
+Nordkorea, yta|120538
+Paraguay, yta|406752
+Senegal, yta|196722
+Somalia, yta|637657
+Sydsudan, yta|619745
+Surinam, yta|163820
+Syrien, yta|185180
+Thailand, yta|513120
+Tadzjikistan, yta|143100
+Turkmenistan, yta|488100
+Trinidad och Tobago, yta|5130
+Tunisien, yta|163610
+Turkiet, yta|783562
+Tanzania, yta|945087
+Uganda, yta|241550
+Uruguay, yta|181034
+Uzbekistan, yta|447400
+Venezuela, yta|916445
+Vietnam, yta|331212
+Samoa, yta|2842
+Jemen, yta|527968
+Zambia, yta|752612
+Zimbabwe, yta|390757
+#1|Geografi|yta i km²
+Bulgarien, yta|110879
+Belarus, yta|207600
+Cypern, yta|9251
+Tyskland, yta|357114
+Spanien, yta|505992
+Finland, yta|338424
+Frankrike, yta|551695
+Storbritannien, yta|242900
+Grekland, yta|131990
+Island, yta|103000
+Italien, yta|301336
+Luxemburg, yta|2586
+Norge, yta|323802
+Polen, yta|312679
+Rumänien, yta|238391
+Ryssland, yta|17098242
+Sverige, yta|450295
+Ukraina, yta|603500
+#1|Flyg och rymd|latitud och longitud
+Flygplats GOT, Gothenburg-Landvetter|N 57,663 Ö 12,280
+Flygplats ARN, Stockholm-Arlanda|N 59,652 Ö 17,919
+Flygplats BMA, Stockholm-Bromma|N 59,354 Ö 17,942
+Flygplats CPH, Copenhagen Kastrup|N 55,618 Ö 12,656
+Flygplats OSL, Oslo Gardermoen|N 60,194 Ö 11,100
+Flygplats HEL, Helsinki Vantaa|N 60,317 Ö 24,963
+Flygplats MMX, Malmo Sturup|N 55,536 Ö 13,376
+Flygplats LLA, Lulea|N 65,544 Ö 22,122
+Flygplats UME, Umea|N 63,792 Ö 20,283
+Flygplats KRN, Kiruna|N 67,822 Ö 20,337
+Flygplats VBY, Visby|N 57,663 Ö 18,346
+Flygplats RNB, Ronneby|N 56,267 Ö 15,265
+Flygplats TRD, Trondheim Vaernes|N 63,458 Ö 10,924
+Flygplats TOS, Tromsø|N 69,683 Ö 18,919
+Flygplats BER, Berlin Brandenburg|N 52,362 Ö 13,501
+Flygplats MUC, Munich|N 48,354 Ö 11,786
+Flygplats FCO, Leonardo Da Vinci (Fiumicino)|N 41,804 Ö 12,251
+Flygplats CIA, Ciampino|N 41,799 Ö 12,595
+Flygplats VCE, Venezia / Tessera - Marco Polo|N 45,505 Ö 12,352
+Flygplats NAP, Napoli / Capodichino|N 40,886 Ö 14,291
+Flygplats BLQ, Bologna / Borgo Panigale|N 44,535 Ö 11,289
+Flygplats FLR, Firenze / Peretola|N 43,810 Ö 11,205
+Flygplats PSA, Pisa / San Giusto - Galileo Galilei|N 43,684 Ö 10,393
+Flygplats PMO, Palermo / Punta Raisi|N 38,176 Ö 13,091
+Flygplats CTA, Catania / Fontanarossa|N 37,467 Ö 15,066
+Flygplats BRI, Bari / Palese|N 41,139 Ö 16,761
+Flygplats VRN, Verona / Villafranca|N 45,396 Ö 10,889
+#2|Flyg och rymd|latitud och longitud
+Flygplats TMP, Tampere-Pirkkala|N 61,414 Ö 23,604
+Flygplats RVN, Rovaniemi|N 66,565 Ö 25,830
+Flygplats KEF, Keflavik|N 63,985 V 22,606
+Flygplats TLL, Tallinn|N 59,413 Ö 24,833
+Flygplats RIX, Riga|N 56,924 Ö 23,971
+Flygplats VNO, Vilnius|N 54,634 Ö 25,286
+Flygplats WAW, Warsaw Chopin|N 52,166 Ö 20,967
+Flygplats KRK, John Paul II Kraków-Balice|N 50,078 Ö 19,785
+Flygplats GDN, Gdańsk Lech Wałęsa|N 54,378 Ö 18,466
+Flygplats PRG, Václav Havel|N 50,101 Ö 14,260
+Flygplats VIE, Vienna|N 48,110 Ö 16,570
+Flygplats BUD, Budapest Ferenc Liszt|N 47,437 Ö 19,256
+Flygplats ATH, Eleftherios Venizelos|N 37,936 Ö 23,945
+Flygplats SKG, Thessaloniki Macedonia|N 40,520 Ö 22,971
+Flygplats HER, Heraklion Nikos Kazantzakis|N 35,340 Ö 25,180
+Flygplats RHO, Diagoras|N 36,405 Ö 28,086
+Flygplats IST, Istanbul|N 41,275 Ö 28,752
+Flygplats SAW, Sabiha Gokcen|N 40,899 Ö 29,309
+Flygplats AYT, Antalya|N 36,899 Ö 30,800
+Flygplats ESB, Esenboga|N 40,128 Ö 32,995
+Flygplats SOF, Sofia|N 42,697 Ö 23,411
+Flygplats OTP, Henri Coanda|N 44,572 Ö 26,102
+Flygplats BEG, Belgrade Nikola Tesla|N 44,818 Ö 20,309
+Flygplats ZAG, Zagreb|N 45,743 Ö 16,069
+Flygplats SPU, Split|N 43,539 Ö 16,298
+Flygplats DBV, Dubrovnik|N 42,561 Ö 18,268
+Flygplats LJU, Ljubljana Joze Pucnik|N 46,224 Ö 14,458
+Flygplats SJJ, Sarajevo|N 43,825 Ö 18,331
+Flygplats TIA, Tirana Mother Teresa|N 41,415 Ö 19,721
+Flygplats MLA, Luqa|N 35,858 Ö 14,477
+Flygplats LCA, Larnaca|N 34,875 Ö 33,625
+Flygplats KBP, Boryspil|N 50,345 Ö 30,895
+Flygplats SVO, Sheremetyevo|N 55,973 Ö 37,415
+Flygplats LED, Pulkovo|N 59,800 Ö 30,262
+Flygplats CAI, Cairo|N 30,122 Ö 31,406
+Flygplats HRG, Hurghada|N 27,178 Ö 33,799
+Flygplats TLV, Ben Gurion|N 32,011 Ö 34,887
+Flygplats AMM, Queen Alia|N 31,723 Ö 35,993
+Flygplats BEY, Beirut Rafic Hariri|N 33,821 Ö 35,488
+Flygplats DXB, Dubai|N 25,253 Ö 55,364
+Flygplats AUH, Abu Dhabi|N 24,433 Ö 54,651
+Flygplats DOH, Hamad|N 25,261 Ö 51,614
+Flygplats RUH, King Khaled|N 24,958 Ö 46,699
+Flygplats JED, King Abdulaziz|N 21,680 Ö 39,157
+Flygplats MCT, Muscat|N 23,593 Ö 58,284
+Flygplats KWI, Kuwait|N 29,227 Ö 47,980
+Flygplats BAH, Bahrain|N 26,271 Ö 50,634
+Flygplats IKA, Imam Khomeini|N 35,416 Ö 51,152
+Flygplats KHI, Jinnah|N 24,907 Ö 67,161
+Flygplats LHE, Alama Iqbal|N 31,522 Ö 74,404
+Flygplats ISB, Islamabad|N 33,549 Ö 72,826
+Flygplats DEL, Indira Gandhi|N 28,567 Ö 77,103
+Flygplats BOM, Chhatrapati Shivaji|N 19,089 Ö 72,868
+Flygplats BLR, Bengaluru|N 13,198 Ö 77,706
+Flygplats MAA, Chennai|N 12,990 Ö 80,169
+Flygplats CCU, Netaji Subhash Chandra Bose|N 22,655 Ö 88,447
+Flygplats HYD, Rajiv Gandhi Shamshabad|N 17,231 Ö 78,430
+Flygplats KTM, Tribhuvan|N 27,696 Ö 85,361
+Flygplats DAC, Dhaka / Hazrat Shahjalal|N 23,843 Ö 90,398
+Flygplats ALA, Almaty|N 43,352 Ö 77,040
+Flygplats TAS, Tashkent|N 41,258 Ö 69,281
+Flygplats TBS, Tbilisi|N 41,669 Ö 44,955
+Flygplats EVN, Zvartnots|N 40,147 Ö 44,396
+Flygplats GYD, Heydar Aliyev|N 40,468 Ö 50,047
+Flygplats JNB, O. R. Tambo|S 26,134 Ö 28,242
+Flygplats CPT, Cape Town|S 33,965 Ö 18,602
+Flygplats DUR, King Shaka|S 29,614 Ö 31,120
+Flygplats HRE, Robert Gabriel Mugabe|S 17,933 Ö 31,094
+Flygplats LUN, Kenneth Kaunda|S 15,331 Ö 28,453
+Flygplats WDH, Hosea Kutako|S 22,480 Ö 17,471
+Flygplats DKR, Leopold Sedar Senghor|N 14,740 V 17,490
+Flygplats LPA, Gran Canaria|N 27,932 V 15,387
+Flygplats TFS, Tenerife South|N 28,044 V 16,573
+Flygplats FNC, Madeira|N 32,698 V 16,774
+Flygplats PDL, João Paulo II|N 37,741 V 25,698
+Flygplats JFK, John F Kennedy|N 40,640 V 73,779
+Flygplats LGA, Laguardia|N 40,777 V 73,873
+Flygplats EWR, Newark Liberty|N 40,692 V 74,169
+Flygplats BOS, General Edward Lawrence Logan|N 42,363 V 71,006
+Flygplats IAD, Washington Dulles|N 38,947 V 77,460
+Flygplats DCA, Ronald Reagan Washington Ntl|N 38,851 V 77,038
+Flygplats PHL, Philadelphia|N 39,872 V 75,241
+Flygplats ATL, Hartsfield/Jackson Atlanta|N 33,637 V 84,428
+Flygplats MIA, Miami|N 25,795 V 80,290
+Flygplats MCO, Orlando|N 28,429 V 81,309
+Flygplats TPA, Tampa|N 27,975 V 82,533
+Flygplats FLL, Fort Lauderdale/Hollywood|N 26,072 V 80,150
+Flygplats CLT, Charlotte/Douglas|N 35,213 V 80,951
+Flygplats ORD, Chicago O'Hare|N 41,977 V 87,908
+Flygplats MDW, Chicago Midway|N 41,786 V 87,753
+Flygplats DTW, Detroit Metro Wayne County|N 42,212 V 83,353
+Flygplats MSP, Minneapolis-St Paul /Wold-Chamberlain|N 44,882 V 93,222
+Flygplats STL, St Louis Lambert|N 38,749 V 90,370
+Flygplats DFW, Dallas-Fort Worth|N 32,897 V 97,038
+Flygplats IAH, George Bush Intcntl/Houston|N 29,984 V 95,341
+Flygplats AUS, Austin-Bergstrom|N 30,195 V 97,670
+Flygplats DEN, Denver|N 39,862 V 104,67
+Flygplats SLC, Salt Lake City|N 40,788 V 111,98
+Flygplats PHX, Phoenix Sky Harbor|N 33,434 V 112,01
+Flygplats LAS, Harry Reid|N 36,080 V 115,15
+Flygplats LAX, Los Angeles|N 33,942 V 118,41
+Flygplats SFO, San Francisco|N 37,619 V 122,38
+Flygplats SAN, San Diego|N 32,734 V 117,19
+Flygplats SEA, Seattle-Tacoma|N 47,450 V 122,31
+Flygplats PDX, Portland|N 45,589 V 122,60
+Flygplats ANC, Ted Stevens Anchorage|N 61,174 V 150,00
+Flygplats HNL, Daniel K Inouye|N 21,318 V 157,92
+Flygplats YYZ, Toronto Pearson|N 43,677 V 79,631
+Flygplats YUL, Montréal-Pierre Elliott Trudeau|N 45,471 V 73,741
+Flygplats YOW, Ottawa / Macdonald-Cartier|N 45,322 V 75,669
+Flygplats YVR, Vancouver|N 49,194 V 123,18
+Flygplats YYC, Calgary|N 51,114 V 114,02
+Flygplats MEX, Licenciado Benito Juarez|N 19,436 V 99,072
+Flygplats CUN, Cancun|N 21,037 V 86,877
+Flygplats HAV, Jose Marti|N 22,989 V 82,409
+Flygplats SJU, Luis Munoz Marin|N 18,439 V 66,002
+Flygplats GRU, Guarulhos - Governador Andre Franco Montoro|S 23,436 V 46,473
+Flygplats GIG, Galeao - Antonio Carlos Jobim|S 22,810 V 43,251
+Flygplats BSB, Presidente Juscelino Kubistschek|S 15,869 V 47,921
+Flygplats EZE, Ministro Pistarini|S 34,822 V 58,536
+Flygplats SCL, Comodoro Arturo Merino Benitez|S 33,393 V 70,786
+Flygplats MVD, Carrasco /General C L Berisso|S 34,838 V 56,031
+Flygplats LIM, Jorge Chavez|S 12,022 V 77,114
+Flygplats LPB, El Alto|S 16,513 V 68,192
+Flygplats USH, Malvinas Argentinas|S 54,843 V 68,296
+Flygplats SYD, Sydney Kingsford Smith|S 33,946 Ö 151,18
+Flygplats MEL, Melbourne|S 37,673 Ö 144,84
+Flygplats BNE, Brisbane|S 27,384 Ö 153,12
+Flygplats PER, Perth|S 31,940 Ö 115,97
+Flygplats ADL, Adelaide|S 34,945 Ö 138,53
+Flygplats AKL, Auckland|S 37,008 Ö 174,79
+Flygplats HND, Tokyo|N 35,552 Ö 139,78
+Flygplats NRT, Narita|N 35,765 Ö 140,39
+Flygplats KIX, Kansai|N 34,427 Ö 135,24
+Flygplats ICN, Incheon|N 37,469 Ö 126,45
+Flygplats PEK, Beijing Capital|N 40,080 Ö 116,58
+Flygplats PVG, Shanghai Pudong|N 31,143 Ö 121,81
+Flygplats HKG, Chek Lap Kok|N 22,309 Ö 113,92
+Flygplats TPE, Taiwan Taoyuan|N 25,078 Ö 121,23
+Flygplats BKK, Suvarnabhumi|N 13,681 Ö 100,75
+Flygplats CNX, Chiang Mai|N 18,767 Ö 98,963
+Flygplats RGN, Yangon|N 16,907 Ö 96,133
+Flygplats SGN, Tân Sơn Nhất|N 10,821 Ö 106,66
+Flygplats HAN, Nội Bài|N 21,222 Ö 105,81
+Flygplats MNL, Ninoy Aquino|N 14,509 Ö 121,02
+Flygplats KIN, Norman Manley|N 17,936 V 76,787
+Flygplats PUJ, Punta Cana|N 18,567 V 68,363
+Flygplats NAS, Lynden Pindling|N 25,039 V 77,466
+#1|Geografi|latitud och longitud
+Göteborg|N 57,7072 Ö 11,9668
+Stockholm|N 59,3294 Ö 18,0687
+Malmö|N 55,6059 Ö 13,0007
+Uppsala|N 59,8588 Ö 17,6389
+Umeå|N 63,8284 Ö 20,2597
+Kiruna|N 67,8557 Ö 20,2251
+Visby|N 57,6409 Ö 18,2960
+Lund|N 55,7058 Ö 13,1932
+Oslo|N 59,9127 Ö 10,7461
+Köpenhamn|N 55,6759 Ö 12,5655
+Helsingfors|N 60,1695 Ö 24,9354
+Tallinn|N 59,4370 Ö 24,7535
+Riga|N 56,9460 Ö 24,1059
+Vilnius|N 54,6892 Ö 25,2798
+Berlin|N 52,5244 Ö 13,4105
+München|N 48,1374 Ö 11,5755
+Warszawa|N 52,2298 Ö 21,0118
+Kraków|N 50,0614 Ö 19,9366
+Prag|N 50,0880 Ö 14,4208
+Wien|N 48,2085 Ö 16,3721
+Budapest|N 47,4984 Ö 19,0404
+Rom|N 41,8919 Ö 12,5113
+Florens|N 43,7792 Ö 11,2463
+Venedig|N 45,4371 Ö 12,3326
+Neapel|N 40,8522 Ö 14,2681
+Bologna|N 44,4938 Ö 11,3387
+Palermo|N 38,1166 Ö 13,3636
+Verona|N 45,4385 Ö 10,9938
+Bari|N 41,1207 Ö 16,8698
+Aten|N 37,9838 Ö 23,7278
+Istanbul|N 41,0138 Ö 28,9497
+Ankara|N 39,9199 Ö 32,8543
+Kiev|N 50,4547 Ö 30,5238
+Moskva|N 55,7520 Ö 37,6178
+Belgrad|N 44,8040 Ö 20,4651
+Zagreb|N 45,8144 Ö 15,9780
+Split|N 43,5089 Ö 16,4392
+Dubrovnik|N 42,6412 Ö 18,1091
+Ljubljana|N 46,0511 Ö 14,5051
+Sarajevo|N 43,8486 Ö 18,3564
+Sofia|N 42,6975 Ö 23,3241
+Bukarest|N 44,4323 Ö 26,1063
+Bratislava|N 48,1482 Ö 17,1067
+Valletta|N 35,8997 Ö 14,5148
+Nicosia|N 35,1728 Ö 33,3540
+Beirut|N 33,8933 Ö 35,5016
+Jerusalem|N 31,7690 Ö 35,2163
+Tel Aviv|N 32,0809 Ö 34,7806
+Amman|N 31,9552 Ö 35,9450
+Damaskus|N 33,5102 Ö 36,2913
+Bagdad|N 33,3406 Ö 44,4009
+Teheran|N 35,6944 Ö 51,4215
+Riyadh|N 24,6877 Ö 46,7219
+Dubai|N 25,0772 Ö 55,3093
+Abu Dhabi|N 24,4512 Ö 54,3970
+Doha|N 25,2855 Ö 51,5310
+Muskat|N 23,5841 Ö 58,4078
+Kabul|N 34,5281 Ö 69,1723
+Islamabad|N 33,7215 Ö 73,0433
+Karachi|N 24,8608 Ö 67,0104
+Delhi|N 28,6519 Ö 77,2315
+Mumbai|N 19,0728 Ö 72,8826
+Calcutta|N 22,5626 Ö 88,3630
+Chennai|N 13,0878 Ö 80,2785
+Jaipur|N 26,9196 Ö 75,7878
+Katmandu|N 27,7017 Ö 85,3206
+Dhaka|N 23,7104 Ö 90,4074
+Rangoon|N 16,8053 Ö 96,1561
+Tbilisi|N 41,6914 Ö 44,8341
+Jerevan|N 40,1776 Ö 44,5126
+Baku|N 40,3777 Ö 49,8920
+Tasjkent|N 41,2647 Ö 69,2163
+Almaty|N 43,2525 Ö 76,9115
+Kairo|N 30,0626 Ö 31,2497
+Alexandria|N 31,2018 Ö 29,9158
+Luxor|N 25,6989 Ö 32,6421
+Tunis|N 36,8190 Ö 10,1658
+Tripoli|N 32,8874 Ö 13,1873
+Khartoum|N 15,5518 Ö 32,5324
+Kapstaden|S 33,9258 Ö 18,4232
+Johannesburg|S 26,2023 Ö 28,0436
+Durban|S 29,8579 Ö 31,0292
+Windhoek|S 22,5594 Ö 17,0832
+Harare|S 17,8277 Ö 31,0534
+Lusaka|S 15,4067 Ö 28,2871
+Dakar|N 14,6937 V 17,4441
+Reykjavik|N 64,1355 V 21,8954
+New York|N 40,7143 V 74,0060
+Washington DC|N 38,8951 V 77,0364
+Boston|N 42,3584 V 71,0598
+Chicago|N 41,8500 V 87,6500
+Miami|N 25,7743 V 80,1937
+Atlanta|N 33,7490 V 84,3880
+Dallas|N 32,7831 V 96,8067
+Houston|N 29,7633 V 95,3633
+New Orleans|N 29,9547 V 90,0751
+Philadelphia|N 39,9524 V 75,1636
+Detroit|N 42,3314 V 83,0457
+Minneapolis|N 44,9800 V 93,2638
+Nashville|N 36,1659 V 86,7844
+Toronto|N 43,7064 V 79,3986
+Montréal|N 45,5088 V 73,5878
+Ottawa|N 45,4112 V 75,6981
+Québec|N 46,8123 V 71,2145
+Havanna|N 23,1330 V 82,3830
+Mexico City|N 19,4285 V 99,1277
+Cancún|N 21,1743 V 86,8466
+Rio de Janeiro|S 22,9064 V 43,1822
+São Paulo|S 23,5475 V 46,6361
+Brasília|S 15,7797 V 47,9297
+Salvador|S 12,9756 V 38,4910
+Buenos Aires|S 34,6131 V 58,3772
+Montevideo|S 34,9033 V 56,1882
+Santiago|S 33,4569 V 70,6483
+La Paz|S 16,5000 V 68,1500
+Lima|S 12,0432 V 77,0282
+Cusco|S 13,5319 V 71,9670
+Asunción|S 25,2865 V 57,6470
+San Juan|N 18,4663 V 66,1057
+Santo Domingo|N 18,4719 V 69,8923
+Ushuaia|S 54,8108 V 68,3159
+#2|Nobelpristagare|född och död
+Sully Prudhomme, Nobelpris i litteratur 1901|1839-03-16 1907-09-07
+Jean Henry Dunant, Nobelpris i fred 1901|1828-05-08 1910-10-30
+Frédéric Passy, Nobelpris i fred 1901|1822-05-20 1912-06-12
+Wilhelm Conrad Röntgen, Nobelpris i fysik 1901|1845-03-27 1923-02-10
+Christian Matthias Theodor Mommsen, Nobelpris i litteratur 1902|1817-11-30 1903-11-01
+Élie Ducommun, Nobelpris i fred 1902|1833-02-19 1906-12-07
+Charles Albert Gobat, Nobelpris i fred 1902|1843-05-21 1914-03-16
+Hendrik Antoon Lorentz, Nobelpris i fysik 1902|1853-07-18 1928-02-04
+Pieter Zeeman, Nobelpris i fysik 1902|1865-05-25 1943-10-09
+Svante August Arrhenius, Nobelpris i kemi 1903|1859-02-19 1927-10-02
+Bjørnstjerne Martinus Bjørnson, Nobelpris i litteratur 1903|1832-12-08 1910-04-26
+William Randal Cremer, Nobelpris i fred 1903|1828-03-18 1908-07-22
+Antoine Henri Becquerel, Nobelpris i fysik 1903|1852-12-15 1908-08-25
+Pierre Curie, Nobelpris i fysik 1903|1859-05-15 1906-04-19
+Marie Curie, née Sklodowska, Nobelpris i fysik 1903|1867-11-07 1934-07-04
+Frédéric Mistral, Nobelpris i litteratur 1904|1830-09-08 1914-03-25
+José Echegaray y Eizaguirre, Nobelpris i litteratur 1904|1832-04-19 1916-09-04
+Lord Rayleigh, Nobelpris i fysik 1904|1842-11-12 1919-06-30
+Henryk Sienkiewicz, Nobelpris i litteratur 1905|1846-05-05 1916-11-15
+Baroness Bertha Sophie Felicita von Suttner, née Countess Kinsky von Chinic und Tettau, Nobelpris i fred 1905|1843-06-09 1914-06-21
+Philipp Eduard Anton von Lenard, Nobelpris i fysik 1905|1862-06-07 1947-05-20
+Giosuè Carducci, Nobelpris i litteratur 1906|1835-07-27 1907-02-16
+Theodore Roosevelt, Nobelpris i fred 1906|1858-10-27 1919-01-06
+Joseph John Thomson, Nobelpris i fysik 1906|1856-12-18 1940-08-30
+Rudyard Kipling, Nobelpris i litteratur 1907|1865-12-30 1936-01-18
+Ernesto Teodoro Moneta, Nobelpris i fred 1907|1833-09-20 1918-02-10
+Louis Renault, Nobelpris i fred 1907|1843-05-21 1918-02-08
+Albert Abraham Michelson, Nobelpris i fysik 1907|1852-12-19 1931-05-09
+Rudolf Christoph Eucken, Nobelpris i litteratur 1908|1846-01-05 1926-09-14
+Klas Pontus Arnoldson, Nobelpris i fred 1908|1844-10-27 1916-02-20
+Fredrik Bajer, Nobelpris i fred 1908|1837-04-21 1922-01-22
+Gabriel Lippmann, Nobelpris i fysik 1908|1845-08-16 1921-07-13
+Selma Ottilia Lovisa Lagerlöf, Nobelpris i litteratur 1909|1858-11-20 1940-03-16
+Auguste Marie François Beernaert, Nobelpris i fred 1909|1829-07-26 1912-10-06
+Paul Henri Benjamin Balluet d'Estournelles de Constant, Baron de Constant de Rebecque, Nobelpris i fred 1909|1852-11-22 1924-05-15
+Guglielmo Marconi, Nobelpris i fysik 1909|1874-04-25 1937-07-20
+Karl Ferdinand Braun, Nobelpris i fysik 1909|1850-06-06 1918-04-20
+Paul Johann Ludwig Heyse, Nobelpris i litteratur 1910|1830-03-15 1914-04-02
+Johannes Diderik van der Waals, Nobelpris i fysik 1910|1837-11-23 1923-03-08
+Count Maurice Polidore Marie Bernhard Maeterlinck, Nobelpris i litteratur 1911|1862-08-29 1949-05-06
+Allvar Gullstrand, Nobelpris i medicin 1911|1862-06-05 1930-07-28
+Tobias Michael Carel Asser, Nobelpris i fred 1911|1838-04-28 1913-07-29
+Alfred Hermann Fried, Nobelpris i fred 1911|1864-11-11 1921-05-05
+Wilhelm Wien, Nobelpris i fysik 1911|1864-01-13 1928-08-30
+Gerhart Johann Robert Hauptmann, Nobelpris i litteratur 1912|1862-11-15 1946-06-06
+Elihu Root, Nobelpris i fred 1912|1845-02-15 1937-02-07
+Nils Gustaf Dalén, Nobelpris i fysik 1912|1869-11-30 1937-12-09
+Rabindranath Tagore, Nobelpris i litteratur 1913|1861-05-07 1941-08-07
+Henri La Fontaine, Nobelpris i fred 1913|1854-04-22 1943-05-14
+Heike Kamerlingh Onnes, Nobelpris i fysik 1913|1853-09-21 1926-02-21
+Max von Laue, Nobelpris i fysik 1914|1879-10-09 1960-04-23
+Romain Rolland, Nobelpris i litteratur 1915|1866-01-29 1944-12-30
+Sir William Henry Bragg, Nobelpris i fysik 1915|1862-07-02 1942-03-12
+William Lawrence Bragg, Nobelpris i fysik 1915|1890-03-31 1971-07-01
+Carl Gustaf Verner von Heidenstam, Nobelpris i litteratur 1916|1859-07-06 1940-05-20
+Karl Adolph Gjellerup, Nobelpris i litteratur 1917|1857-06-02 1919-10-11
+Henrik Pontoppidan, Nobelpris i litteratur 1917|1857-07-24 1943-08-21
+Charles Glover Barkla, Nobelpris i fysik 1917|1877-06-07 1944-10-23
+Max Karl Ernst Ludwig Planck, Nobelpris i fysik 1918|1858-04-23 1947-10-04
+Carl Friedrich Georg Spitteler, Nobelpris i litteratur 1919|1845-04-24 1924-12-29
+Thomas Woodrow Wilson, Nobelpris i fred 1919|1856-12-28 1924-02-03
+Johannes Stark, Nobelpris i fysik 1919|1874-04-15 1957-06-21
+Knut Pedersen Hamsun, Nobelpris i litteratur 1920|1859-08-04 1952-02-19
+Léon Victor Auguste Bourgeois, Nobelpris i fred 1920|1851-05-21 1925-09-29
+Charles Edouard Guillaume, Nobelpris i fysik 1920|1861-02-15 1938-06-13
+Anatole France, Nobelpris i litteratur 1921|1844-04-16 1924-10-12
+Karl Hjalmar Branting, Nobelpris i fred 1921|1860-11-23 1925-02-24
+Christian Lous Lange, Nobelpris i fred 1921|1869-09-17 1938-12-11
+Albert Einstein, Nobelpris i fysik 1921|1879-03-14 1955-04-18
+Jacinto Benavente, Nobelpris i litteratur 1922|1866-08-12 1954-07-14
+Fridtjof Nansen, Nobelpris i fred 1922|1861-10-10 1930-05-13
+Niels Henrik David Bohr, Nobelpris i fysik 1922|1885-10-07 1962-11-18
+William Butler Yeats, Nobelpris i litteratur 1923|1865-06-13 1939-01-28
+Robert Andrews Millikan, Nobelpris i fysik 1923|1868-03-22 1953-12-19
+Wladyslaw Stanislaw Reymont, Nobelpris i litteratur 1924|1867-05-07 1925-12-05
+Karl Manne Georg Siegbahn, Nobelpris i fysik 1924|1886-12-03 1978-09-26
+George Bernard Shaw, Nobelpris i litteratur 1925|1856-07-26 1950-11-02
+Sir Austen Chamberlain, Nobelpris i fred 1925|1863-10-16 1937-03-16
+Charles Gates Dawes, Nobelpris i fred 1925|1865-08-27 1951-04-23
+James Franck, Nobelpris i fysik 1925|1882-08-26 1964-05-21
+Gustav Ludwig Hertz, Nobelpris i fysik 1925|1887-07-22 1975-10-30
+The Svedberg, Nobelpris i kemi 1926|1884-08-30 1971-02-25
+Grazia Deledda, Nobelpris i litteratur 1926|1871-09-27 1936-08-15
+Aristide Briand, Nobelpris i fred 1926|1862-03-28 1932-03-07
+Gustav Stresemann, Nobelpris i fred 1926|1878-05-10 1929-10-03
+Jean Baptiste Perrin, Nobelpris i fysik 1926|1870-09-30 1942-04-17
+Henri Bergson, Nobelpris i litteratur 1927|1859-10-18 1941-01-04
+Ferdinand Buisson, Nobelpris i fred 1927|1841-12-20 1932-02-16
+Ludwig Quidde, Nobelpris i fred 1927|1858-03-23 1941-03-04
+Arthur Holly Compton, Nobelpris i fysik 1927|1892-09-10 1962-03-15
+Charles Thomson Rees Wilson, Nobelpris i fysik 1927|1869-02-14 1959-11-15
+Sigrid Undset, Nobelpris i litteratur 1928|1882-05-20 1949-06-10
+Owen Willans Richardson, Nobelpris i fysik 1928|1879-04-26 1959-02-15
+Thomas Mann, Nobelpris i litteratur 1929|1875-06-06 1955-08-12
+Frank Billings Kellogg, Nobelpris i fred 1929|1856-12-22 1937-12-21
+Prince Louis-Victor Pierre Raymond de Broglie, Nobelpris i fysik 1929|1892-08-15 1987-03-19
+Sinclair Lewis, Nobelpris i litteratur 1930|1885-02-07 1951-01-10
+Lars Olof Jonathan Söderblom, Nobelpris i fred 1930|1866-01-15 1931-07-12
+Sir Chandrasekhara Venkata Raman, Nobelpris i fysik 1930|1888-11-07 1970-11-21
+Erik Axel Karlfeldt, Nobelpris i litteratur 1931|1864-07-20 1931-04-08
+Jane Addams, Nobelpris i fred 1931|1860-09-06 1935-05-21
+Nicholas Murray Butler, Nobelpris i fred 1931|1862-04-02 1947-12-07
+John Galsworthy, Nobelpris i litteratur 1932|1867-08-14 1933-01-31
+Werner Karl Heisenberg, Nobelpris i fysik 1932|1901-12-05 1976-02-01
+Ivan Alekseyevich Bunin, Nobelpris i litteratur 1933|1870-10-22 1953-11-08
+Sir Norman Angell, Nobelpris i fred 1933|1872-12-26 1967-10-07
+Erwin Schrödinger, Nobelpris i fysik 1933|1887-08-12 1961-01-04
+Paul Adrien Maurice Dirac, Nobelpris i fysik 1933|1902-08-08 1984-10-20
+Luigi Pirandello, Nobelpris i litteratur 1934|1867-06-28 1936-12-10
+Arthur Henderson, Nobelpris i fred 1934|1863-09-13 1935-10-20
+Carl von Ossietzky, Nobelpris i fred 1935|1889-10-03 1938-05-04
+James Chadwick, Nobelpris i fysik 1935|1891-10-20 1974-07-24
+Eugene Gladstone O'Neill, Nobelpris i litteratur 1936|1888-10-16 1953-11-27
+Carlos Saavedra Lamas, Nobelpris i fred 1936|1878-11-01 1959-05-05
+Victor Franz Hess, Nobelpris i fysik 1936|1883-06-24 1964-12-17
+Carl David Anderson, Nobelpris i fysik 1936|1905-09-03 1991-01-11
+Roger Martin du Gard, Nobelpris i litteratur 1937|1881-03-23 1958-08-22
+Cecil of Chelwood, Viscount, Nobelpris i fred 1937|1864-09-14 1958-11-24
+Clinton Joseph Davisson, Nobelpris i fysik 1937|1881-10-22 1958-02-01
+George Paget Thomson, Nobelpris i fysik 1937|1892-05-03 1975-09-10
+Pearl Buck, Nobelpris i litteratur 1938|1892-06-26 1973-03-06
+Enrico Fermi, Nobelpris i fysik 1938|1901-09-29 1954-11-28
+Frans Eemil Sillanpää, Nobelpris i litteratur 1939|1888-09-16 1964-06-03
+Ernest Orlando Lawrence, Nobelpris i fysik 1939|1901-08-08 1958-08-27
+Otto Stern, Nobelpris i fysik 1943|1888-02-17 1969-08-17
+Johannes Vilhelm Jensen, Nobelpris i litteratur 1944|1873-01-20 1950-11-25
+Isidor Isaac Rabi, Nobelpris i fysik 1944|1898-07-29 1988-01-11
+Gabriela Mistral, Nobelpris i litteratur 1945|1889-04-07 1957-01-10
+Cordell Hull, Nobelpris i fred 1945|1871-10-02 1955-07-23
+Wolfgang Pauli, Nobelpris i fysik 1945|1900-04-25 1958-12-15
+Hermann Hesse, Nobelpris i litteratur 1946|1877-07-02 1962-08-09
+Emily Greene Balch, Nobelpris i fred 1946|1867-01-08 1961-01-09
+John Raleigh Mott, Nobelpris i fred 1946|1865-05-25 1955-01-31
+Percy Williams Bridgman, Nobelpris i fysik 1946|1882-04-21 1961-08-20
+André Paul Guillaume Gide, Nobelpris i litteratur 1947|1869-11-22 1951-02-19
+Sir Edward Victor Appleton, Nobelpris i fysik 1947|1892-09-06 1965-04-21
+Arne Wilhelm Kaurin Tiselius, Nobelpris i kemi 1948|1902-08-10 1971-10-29
+Thomas Stearns Eliot, Nobelpris i litteratur 1948|1888-09-26 1965-01-04
+Patrick Maynard Stuart Blackett, Nobelpris i fysik 1948|1897-11-18 1974-07-13
+William Faulkner, Nobelpris i litteratur 1949|1897-09-25 1962-07-06
+Lord Boyd Orr of Brechin, Nobelpris i fred 1949|1880-09-23 1971-06-25
+Hideki Yukawa, Nobelpris i fysik 1949|1907-01-23 1981-09-08
+Earl Russell, Nobelpris i litteratur 1950|1872-05-18 1970-02-02
+Ralph Bunche, Nobelpris i fred 1950|1904-08-07 1971-12-09
+Cecil Frank Powell, Nobelpris i fysik 1950|1903-12-05 1969-08-09
+Pär Fabian Lagerkvist, Nobelpris i litteratur 1951|1891-05-23 1974-07-11
+Léon Jouhaux, Nobelpris i fred 1951|1879-07-01 1954-04-28
+Sir John Douglas Cockcroft, Nobelpris i fysik 1951|1897-05-27 1967-09-18
+Ernest Thomas Sinton Walton, Nobelpris i fysik 1951|1903-10-06 1995-06-25
+François Mauriac, Nobelpris i litteratur 1952|1885-10-11 1970-09-01
+Albert Schweitzer, Nobelpris i fred 1952|1875-01-14 1965-09-04
+Felix Bloch, Nobelpris i fysik 1952|1905-10-23 1983-09-10
+Edward Mills Purcell, Nobelpris i fysik 1952|1912-08-30 1997-03-07
+Sir Winston Leonard Spencer Churchill, Nobelpris i litteratur 1953|1874-11-30 1965-01-24
+George Catlett Marshall, Nobelpris i fred 1953|1880-12-31 1959-10-16
+Frits Zernike, Nobelpris i fysik 1953|1888-07-16 1966-03-10
+Ernest Miller Hemingway, Nobelpris i litteratur 1954|1899-07-21 1961-07-02
+Max Born, Nobelpris i fysik 1954|1882-12-11 1970-01-05
+Walther Bothe, Nobelpris i fysik 1954|1891-01-08 1957-02-08
+Halldór Kiljan Laxness, Nobelpris i litteratur 1955|1902-04-23 1998-02-08
+Axel Hugo Theodor Theorell, Nobelpris i medicin 1955|1903-07-06 1982-08-15
+Willis Eugene Lamb, Nobelpris i fysik 1955|1913-07-12 2008-05-15
+Polykarp Kusch, Nobelpris i fysik 1955|1911-01-26 1993-03-20
+Juan Ramón Jiménez, Nobelpris i litteratur 1956|1881-12-24 1958-05-29
+William Bradford Shockley, Nobelpris i fysik 1956|1910-02-13 1989-08-12
+John Bardeen, Nobelpris i fysik 1956|1908-05-23 1991-01-30
+Walter Houser Brattain, Nobelpris i fysik 1956|1902-02-10 1987-10-13
+Albert Camus, Nobelpris i litteratur 1957|1913-11-07 1960-01-04
+Lester Bowles Pearson, Nobelpris i fred 1957|1897-04-23 1972-12-27
+Boris Leonidovich Pasternak, Nobelpris i litteratur 1958|1890-02-10 1960-05-30
+Georges Pire, Nobelpris i fred 1958|1910-02-10 1969-01-30
+Pavel Alekseyevich Cherenkov, Nobelpris i fysik 1958|1904-07-28 1990-01-06
+Igor Yevgenyevich Tamm, Nobelpris i fysik 1958|1895-07-08 1971-04-12
+Il´ja Mikhailovich Frank, Nobelpris i fysik 1958|1908-10-23 1990-06-22
+Salvatore Quasimodo, Nobelpris i litteratur 1959|1901-08-20 1968-06-14
+Philip J. Noel-Baker, Nobelpris i fred 1959|1889-11-01 1982-10-08
+Emilio Gino Segrè, Nobelpris i fysik 1959|1905-02-01 1989-04-22
+Owen Chamberlain, Nobelpris i fysik 1959|1920-07-10 2006-02-28
+Saint-John Perse, Nobelpris i litteratur 1960|1887-05-31 1975-09-20
+Donald Arthur Glaser, Nobelpris i fysik 1960|1926-09-21 2013-02-28
+Ivo Andric, Nobelpris i litteratur 1961|1892-10-10 1975-03-13
+Dag Hjalmar Agne Carl Hammarskjöld, Nobelpris i fred 1961|1905-07-29 1961-09-18
+Robert Hofstadter, Nobelpris i fysik 1961|1915-02-05 1990-11-17
+Rudolf Ludwig Mössbauer, Nobelpris i fysik 1961|1929-01-31 2011-09-14
+John Steinbeck, Nobelpris i litteratur 1962|1902-02-27 1968-12-20
+Linus Carl Pauling, Nobelpris i fred 1962|1901-02-28 1994-08-19
+Lev Davidovich Landau, Nobelpris i fysik 1962|1908-01-22 1968-04-01
+Giorgos Seferis, Nobelpris i litteratur 1963|1900-03-13 1971-09-20
+Eugene Paul Wigner, Nobelpris i fysik 1963|1902-11-17 1995-01-01
+Maria Goeppert Mayer, Nobelpris i fysik 1963|1906-06-28 1972-02-20
+J. Hans D. Jensen, Nobelpris i fysik 1963|1907-06-25 1973-02-11
+Jean-Paul Sartre, Nobelpris i litteratur 1964|1905-06-21 1980-04-15
+Martin Luther King Jr., Nobelpris i fred 1964|1929-01-15 1968-04-04
+Charles Hard Townes, Nobelpris i fysik 1964|1915-07-28 2015-01-27
+Nicolay Gennadiyevich Basov, Nobelpris i fysik 1964|1922-12-14 2001-07-01
+Aleksandr Mikhailovich Prokhorov, Nobelpris i fysik 1964|1916-07-11 2002-01-08
+Mikhail Aleksandrovich Sholokhov, Nobelpris i litteratur 1965|1905-05-24 1984-02-21
+Sin-Itiro Tomonaga, Nobelpris i fysik 1965|1906-03-31 1979-07-08
+Julian Schwinger, Nobelpris i fysik 1965|1918-02-12 1994-07-16
+Richard P. Feynman, Nobelpris i fysik 1965|1918-05-11 1988-02-15
+Shmuel Yosef Agnon, Nobelpris i litteratur 1966|1888-07-17 1970-02-17
+Nelly Sachs, Nobelpris i litteratur 1966|1891-12-10 1970-05-12
+Alfred Kastler, Nobelpris i fysik 1966|1902-05-03 1984-01-07
+Miguel Angel Asturias, Nobelpris i litteratur 1967|1899-10-19 1974-06-09
+Hans Albrecht Bethe, Nobelpris i fysik 1967|1906-07-02 2005-03-06
+Yasunari Kawabata, Nobelpris i litteratur 1968|1899-06-11 1972-04-16
+René Cassin, Nobelpris i fred 1968|1887-10-05 1976-02-20
+Luis Walter Alvarez, Nobelpris i fysik 1968|1911-06-13 1988-09-01
+Ragnar Frisch, Nobelpris i ekonomi 1969|1895-03-03 1973-01-31
+Jan Tinbergen, Nobelpris i ekonomi 1969|1903-04-12 1994-06-09
+Samuel Beckett, Nobelpris i litteratur 1969|1906-04-13 1989-12-22
+Paul A. Samuelson, Nobelpris i ekonomi 1970|1915-05-15 2009-12-13
+Aleksandr Isayevich Solzhenitsyn, Nobelpris i litteratur 1970|1918-12-11 2008-08-03
+Ulf von Euler, Nobelpris i medicin 1970|1905-02-07 1983-03-09
+Norman E. Borlaug, Nobelpris i fred 1970|1914-03-25 2009-09-12
+Hannes Olof Gösta Alfvén, Nobelpris i fysik 1970|1908-05-30 1995-04-02
+Louis Eugène Félix Néel, Nobelpris i fysik 1970|1904-11-22 2000-11-17
+Simon Kuznets, Nobelpris i ekonomi 1971|1901-04-30 1985-07-08
+Pablo Neruda, Nobelpris i litteratur 1971|1904-07-12 1973-09-23
+Willy Brandt, Nobelpris i fred 1971|1913-12-18 1992-10-08
+Dennis Gabor, Nobelpris i fysik 1971|1900-06-05 1979-02-08
+John R. Hicks, Nobelpris i ekonomi 1972|1904-04-08 1989-05-20
+Heinrich Böll, Nobelpris i litteratur 1972|1917-12-21 1985-07-16
+Wassily Leontief, Nobelpris i ekonomi 1973|1906-08-05 1999-02-05
+Patrick White, Nobelpris i litteratur 1973|1912-05-28 1990-09-30
+Gunnar Myrdal, Nobelpris i ekonomi 1974|1898-12-06 1987-05-17
+Friedrich August von Hayek, Nobelpris i ekonomi 1974|1899-05-08 1992-03-23
+Eyvind Johnson, Nobelpris i litteratur 1974|1900-07-29 1976-08-25
+Harry Martinson, Nobelpris i litteratur 1974|1904-05-06 1978-02-11
+Seán MacBride, Nobelpris i fred 1974|1904-01-26 1988-01-15
+Eisaku Sato, Nobelpris i fred 1974|1901-03-27 1975-06-03
+Sir Martin Ryle, Nobelpris i fysik 1974|1918-09-27 1984-10-14
+Leonid Vitaliyevich Kantorovich, Nobelpris i ekonomi 1975|1912-01-19 1986-04-07
+Tjalling C. Koopmans, Nobelpris i ekonomi 1975|1910-08-28 1985-02-26
+Eugenio Montale, Nobelpris i litteratur 1975|1896-10-12 1981-09-12
+Andrei Dmitrievich Sakharov, Nobelpris i fred 1975|1921-05-21 1989-12-14
+Aage Niels Bohr, Nobelpris i fysik 1975|1922-06-19 2009-09-08
+Leo James Rainwater, Nobelpris i fysik 1975|1917-12-09 1986-03-31
+Milton Friedman, Nobelpris i ekonomi 1976|1912-07-31 2006-11-16
+Saul Bellow, Nobelpris i litteratur 1976|1915-06-10 2005-04-05
+Bertil Ohlin, Nobelpris i ekonomi 1977|1899-04-23 1979-08-03
+James E. Meade, Nobelpris i ekonomi 1977|1907-06-23 1995-12-22
+Vicente Aleixandre, Nobelpris i litteratur 1977|1898-04-26 1984-12-14
+Sir Nevill Francis Mott, Nobelpris i fysik 1977|1905-09-30 1996-08-08
+John Hasbrouck van Vleck, Nobelpris i fysik 1977|1899-03-13 1980-10-27
+Herbert A. Simon, Nobelpris i ekonomi 1978|1916-06-15 2001-02-09
+Isaac Bashevis Singer, Nobelpris i litteratur 1978|1904-07-14 1991-07-24
+Mohamed Anwar al-Sadat, Nobelpris i fred 1978|1918-12-25 1981-10-06
+Menachem Begin, Nobelpris i fred 1978|1913-08-16 1992-03-09
+Pyotr Leonidovich Kapitsa, Nobelpris i fysik 1978|1894-07-09 1984-04-08
+Theodore W. Schultz, Nobelpris i ekonomi 1979|1902-04-30 1998-02-26
+Sir Arthur Lewis, Nobelpris i ekonomi 1979|1915-01-23 1991-06-15
+Odysseus Elytis, Nobelpris i litteratur 1979|1911-11-02 1996-03-18
+Abdus Salam, Nobelpris i fysik 1979|1926-01-29 1996-11-21
+Lawrence R. Klein, Nobelpris i ekonomi 1980|1920-09-14 2013-10-20
+Czeslaw Milosz, Nobelpris i litteratur 1980|1911-06-30 2004-08-14
+James Watson Cronin, Nobelpris i fysik 1980|1931-09-29 2016-08-25
+Val Logsdon Fitch, Nobelpris i fysik 1980|1923-03-10 2015-02-05
+James Tobin, Nobelpris i ekonomi 1981|1918-03-05 2002-03-11
+Elias Canetti, Nobelpris i litteratur 1981|1905-07-25 1994-08-14
+Arthur Leonard Schawlow, Nobelpris i fysik 1981|1921-05-05 1999-04-28
+Kai M. Siegbahn, Nobelpris i fysik 1981|1918-04-20 2007-07-20
+George J. Stigler, Nobelpris i ekonomi 1982|1911-01-17 1991-12-01
+Gabriel García Márquez, Nobelpris i litteratur 1982|1927-03-06 2014-04-17
+Sune K. Bergström, Nobelpris i medicin 1982|1916-01-10 2004-08-15
+Alva Myrdal, Nobelpris i fred 1982|1902-01-31 1986-02-01
+Alfonso García Robles, Nobelpris i fred 1982|1911-03-20 1991-09-02
+Kenneth G. Wilson, Nobelpris i fysik 1982|1936-06-08 2013-06-15
+Gerard Debreu, Nobelpris i ekonomi 1983|1921-07-04 2004-12-31
+William Golding, Nobelpris i litteratur 1983|1911-09-19 1993-06-19
+Subramanyan Chandrasekhar, Nobelpris i fysik 1983|1910-10-19 1995-08-21
+William Alfred Fowler, Nobelpris i fysik 1983|1911-08-09 1995-03-14
+Richard Stone, Nobelpris i ekonomi 1984|1913-08-30 1991-12-06
+Jaroslav Seifert, Nobelpris i litteratur 1984|1901-09-23 1986-01-10
+Simon van der Meer, Nobelpris i fysik 1984|1925-11-24 2011-03-04
+Franco Modigliani, Nobelpris i ekonomi 1985|1918-06-18 2003-09-25
+Claude Simon, Nobelpris i litteratur 1985|1913-10-10 2005-07-06
+James M. Buchanan Jr., Nobelpris i ekonomi 1986|1919-10-03 2013-01-09
+Elie Wiesel, Nobelpris i fred 1986|1928-09-30 2016-07-02
+Ernst Ruska, Nobelpris i fysik 1986|1906-12-25 1988-05-27
+Heinrich Rohrer, Nobelpris i fysik 1986|1933-06-06 2013-05-16
+Joseph Brodsky, Nobelpris i litteratur 1987|1940-05-24 1996-01-28
+Maurice Allais, Nobelpris i ekonomi 1988|1911-05-31 2010-10-09
+Naguib Mahfouz, Nobelpris i litteratur 1988|1911-12-11 2006-08-30
+Melvin Schwartz, Nobelpris i fysik 1988|1932-11-02 2006-08-28
+Trygve Haavelmo, Nobelpris i ekonomi 1989|1911-12-13 1999-07-26
+Camilo José Cela, Nobelpris i litteratur 1989|1916-05-11 2002-01-17
+Norman F. Ramsey, Nobelpris i fysik 1989|1915-08-27 2011-11-04
+Wolfgang Paul, Nobelpris i fysik 1989|1913-08-10 1993-12-07
+Merton H. Miller, Nobelpris i ekonomi 1990|1923-05-16 2000-06-03
+Octavio Paz, Nobelpris i litteratur 1990|1914-03-31 1998-04-19
+Henry W. Kendall, Nobelpris i fysik 1990|1926-12-09 1999-02-15
+Ronald H. Coase, Nobelpris i ekonomi 1991|1910-12-29 2013-09-02
+Nadine Gordimer, Nobelpris i litteratur 1991|1923-11-20 2014-07-13
+Pierre-Gilles de Gennes, Nobelpris i fysik 1991|1932-10-24 2007-05-18
+Gary S. Becker, Nobelpris i ekonomi 1992|1930-12-02 2014-05-03
+Georges Charpak, Nobelpris i fysik 1992|1924-08-01 2010-09-29
+Robert W. Fogel, Nobelpris i ekonomi 1993|1927-07-01 2013-06-11
+Douglass C. North, Nobelpris i ekonomi 1993|1920-11-05 2015-11-23
+Nelson Mandela, Nobelpris i fred 1993|1918-07-18 2013-12-05
+John C. Harsanyi, Nobelpris i ekonomi 1994|1920-05-29 2000-08-09
+John F. Nash Jr., Nobelpris i ekonomi 1994|1928-06-13 2015-05-23
+Reinhard Selten, Nobelpris i ekonomi 1994|1930-10-05 2016-08-23
+Yasser Arafat, Nobelpris i fred 1994|1929-08-24 2004-11-11
+Shimon Peres, Nobelpris i fred 1994|1923-08-16 2016-09-28
+Yitzhak Rabin, Nobelpris i fred 1994|1922-03-01 1995-11-04
+Bertram N. Brockhouse, Nobelpris i fysik 1994|1918-07-15 2003-10-13
+Clifford G. Shull, Nobelpris i fysik 1994|1915-09-23 2001-03-31
+Seamus Heaney, Nobelpris i litteratur 1995|1939-04-13 2013-08-30
+Joseph Rotblat, Nobelpris i fred 1995|1908-11-04 2005-08-31
+Martin L. Perl, Nobelpris i fysik 1995|1927-06-24 2014-09-30
+Frederick Reines, Nobelpris i fysik 1995|1918-03-16 1998-08-26
+William Vickrey, Nobelpris i ekonomi 1996|1914-06-21 1996-10-11
+Wislawa Szymborska, Nobelpris i litteratur 1996|1923-07-02 2012-02-01
+Robert C. Richardson, Nobelpris i fysik 1996|1937-06-26 2013-02-19
+Dario Fo, Nobelpris i litteratur 1997|1926-03-24 2016-10-13
+José Saramago, Nobelpris i litteratur 1998|1922-11-16 2010-06-18
+Günter Grass, Nobelpris i litteratur 1999|1927-10-16 2015-04-13
+Kim Dae-jung, Nobelpris i fred 2000|1925-12-03 2009-08-18
+Jack S. Kilby, Nobelpris i fysik 2000|1923-11-08 2005-06-20
+Imre Kertész, Nobelpris i litteratur 2002|1929-11-09 2016-03-31
+Raymond Davis Jr., Nobelpris i fysik 2002|1914-10-14 2006-05-31
+Clive W.J. Granger, Nobelpris i ekonomi 2003|1934-09-04 2009-05-27
+Vitaly L. Ginzburg, Nobelpris i fysik 2003|1916-10-04 2009-11-08
+Wangari Muta Maathai, Nobelpris i fred 2004|1940-04-01 2011-09-25
+Thomas C. Schelling, Nobelpris i ekonomi 2005|1921-04-14 2016-12-13
+Harold Pinter, Nobelpris i litteratur 2005|1930-10-10 2008-12-24
+Leonid Hurwicz, Nobelpris i ekonomi 2007|1917-08-21 2008-06-24
+Doris Lessing, Nobelpris i litteratur 2007|1919-10-22 2013-11-17
+Yoichiro Nambu, Nobelpris i fysik 2008|1921-01-18 2015-07-05
+Elinor Ostrom, Nobelpris i ekonomi 2009|1933-08-07 2012-06-12
+Willard S. Boyle, Nobelpris i fysik 2009|1924-08-19 2011-05-07
+Dale T. Mortensen, Nobelpris i ekonomi 2010|1939-02-02 2014-01-09
+Tomas Tranströmer, Nobelpris i litteratur 2011|1931-04-15 2015-03-26
+Lloyd S. Shapley, Nobelpris i ekonomi 2012|1923-06-02 2016-03-12
+#2|Film och spel|USA-premiär, år, månad, dag
+Minions|2015-07-10
+Star Wars Ep. I: The Phantom Menace|1999-05-19
+Despicable Me 2|2013-07-03
+Finding Nemo|2003-05-30
+Ice Age: Continental Drift|2012-07-13
+Spider-Man|2002-05-03
+Shrek the Third|2007-05-17
+Fast and Furious 6|2013-05-24
+Shrek Forever After|2010-05-21
+Captain America: The Winter Soldier|2014-04-04
+The Twilight Saga: Eclipse|2010-06-30
+The Twilight Saga: New Moon|2009-11-20
+Interstellar|2014-11-05
+Ice Age: The Meltdown|2006-03-31
+Kung Fu Panda|2008-06-06
+Hancock|2008-07-01
+The Lost World: Jurassic Park|1997-05-22
+How to Train Your Dragon 2|2014-06-13
+Madagascar: Escape 2 Africa|2008-11-07
+The Hangover Part II|2011-05-26
+The Croods|2013-03-22
+Monsters, Inc.|2001-11-02
+Ted|2012-06-29
+Mission: Impossible 2|2000-05-24
+Sherlock Holmes: A Game of Shadows|2011-12-16
+The Simpsons Movie|2007-07-27
+Ghost|1990-07-13
+Toy Story 2|1999-11-19
+Dunkirk|2017-07-21
+Twister|1996-05-10
+Rio 2|2014-04-11
+Rio|2011-04-15
+Les Intouchables|2012-05-25
+Rise of the Planet of the Apes|2011-08-05
+Indiana Jones and the Last Crusade|1989-05-24
+The Hangover|2009-06-05
+The Lego Movie|2014-02-07
+San Andreas|2015-05-29
+Mrs. Doubtfire|1993-11-24
+Terminator: Genisys|2015-07-01
+The Matrix Revolutions|2003-11-05
+The Wolverine|2013-07-26
+Sex and the City|2008-05-30
+Kingsman: The Golden Circle|2017-09-22
+Ice Age: Collision Course|2016-07-22
+Snow White and the Huntsman|2012-06-01
+Robin Hood: Prince of Thieves|1991-06-14
+Star Trek|2009-05-08
+Slumdog Millionaire|2008-11-12
+Fifty Shades Darker|2017-02-10
+G.I. Joe: Retaliation|2013-03-27
+Shark Tale|2004-10-01
+Penguins of Madagascar|2014-11-26
+Jurassic Park III|2001-07-18
+A Bug's Life|1998-11-20
+Alvin and the Chipmunks|2007-12-14
+The World is Not Enough|1999-11-19
+Minority Report|2002-06-21
+Goldeneye|1995-11-17
+Catch Me if You Can|2002-12-25
+The Angry Birds Movie|2016-05-20
+Doctor Seuss' The Lorax|2012-03-02
+I, Robot|2004-07-16
+Pocahontas|1995-06-10
+xXx: Return of Xander Cage|2017-01-20
+Wanted|2008-06-27
+Batman Forever|1995-06-16
+The Great Wall|2017-02-17
+22 Jump Street|2014-06-13
+Meet the Parents|2000-10-06
+Crocodile Dundee|1986-09-26
+The Devil Wears Prada|2006-06-30
+Schindler’s List|1993-12-15
+Journey 2: The Mysterious Island|2012-02-10
+Inglourious Basterds|2009-08-21
+Resident Evil: The Final Chapter|2017-01-27
+The Lego Batman Movie|2017-02-10
+Chicken Little|2005-11-04
+The Fault in Our Stars|2014-06-06
+Annabelle: Creation|2017-08-11
+A Good Day to Die Hard|2013-02-14
+Hook|1991-12-11
+Van Helsing|2004-05-07
+Stuart Little|1999-12-17
+Resident Evil: Afterlife|2010-09-10
+Sex and the City 2|2010-05-27
+The Green Mile|1999-12-10
+Bridesmaids|2011-05-13
+Turbo|2013-07-17
+Lethal Weapon 4|1998-07-10
+Casper|1995-05-26
+Alice Through the Looking Glass|2016-05-27
+Divergent|2014-03-21
+Cloudy with a Chance of Meatballs 2|2013-09-27
+Lara Croft: Tomb Raider|2001-06-15
+The Princess and the Frog|2009-11-25
+The Godfather|1972-03-15
+Bambi|1942-08-13
+xXx|2002-08-09
+Waterworld|1995-07-28
+Real Steel|2011-10-07
+Borat|2006-11-03
+Robots|2005-03-11
+Knight and Day|2010-06-23
+Annabelle|2014-10-03
+Wild Hogs|2007-03-02
+Enemy of the State|1998-11-20
+Eragon|2006-12-15
+Marley & Me|2008-12-25
+Babe|1995-08-04
+Rango|2011-03-04
+Back to the Future Part III|1990-05-24
+Journey to the Center of the Earth|2008-07-11
+Assassin’s Creed|2016-12-21
+Dead Poets Society|1989-06-02
+Alien: Covenant|2017-05-19
+Hauru no ugoku shiro|2005-06-10
+American Reunion|2012-04-06
+2 Fast 2 Furious|2003-06-06
+American Pie|1999-07-09
+Spy!|2015-06-05
+Gulliver's Travels|2010-12-25
+The English Patient|1996-11-15
+Ghost Rider|2007-02-16
+Big Daddy|1999-06-25
+Charlie's Angels: Full Throttle|2003-06-27
+Good Will Hunting|1997-12-05
+Con Air|1997-06-06
+Constantine|2005-02-18
+Captain Phillips|2013-10-11
+Kingdom of Heaven|2005-05-06
+The Sorcerer's Apprentice|2010-07-14
+Ted 2|2015-06-26
+The Emoji Movie|2017-07-28
+The Patriot|2000-06-28
+Crouching Tiger, Hidden Dragon|2000-12-08
+Miss Congeniality|2000-12-22
+Horrible Bosses|2011-07-08
+Disclosure|1994-12-09
+#1|Film och spel|USA-premiär, år och månad
+Jurassic Park|1993-06
+Despicable Me 3|2017-06
+Zootopia|2016-03
+The Lion King|1994-06
+Jumanji: Welcome to the Jungle|2017-12
+Shrek 2|2004-05
+Harry Potter and the Goblet of Fire|2005-11
+The Secret Life of Pets|2016-07
+The Hunger Games: Catching Fire|2013-11
+Ice Age: Dawn of the Dinosaurs|2009-07
+Wonder Woman|2017-06
+Independence Day|1996-07
+Deadpool|2016-02
+ET: The Extra-Terrestrial|1982-06
+Star Wars Ep. IV: A New Hope|1977-05
+Guardians of the Galaxy|2014-08
+Madagascar 3: Europe's Most Wanted|2012-06
+The Matrix Reloaded|2003-05
+Dawn of the Planet of the Apes|2014-07
+Transformers|2007-07
+It|2017-09
+Mission: Impossible—Rogue Nation|2015-07
+Forrest Gump|1994-07
+Doctor Strange|2016-11
+Kung Fu Panda 2|2011-05
+Big Hero 6|2014-11
+Thor: The Dark World|2013-11
+Sing|2016-12
+Fast Five|2011-04
+Ratatouille|2007-06
+The Passion of the Christ|2004-02
+Iron Man 2|2010-05
+Logan|2017-03
+The Incredibles|2004-11
+Life of Pi|2012-11
+War of the Worlds|2005-06
+Casino Royale|2006-11
+Men in Black|1997-07
+I am Legend|2007-12
+Night at the Museum|2006-12
+#2|Film och spel|USA-premiär, år och månad
+Fifty Shades of Grey|2015-02
+The Smurfs|2011-07
+Madagascar|2005-05
+The Day After Tomorrow|2004-05
+Puss in Boots|2011-10
+Armageddon|1998-07
+American Sniper|2014-12
+Despicable Me|2010-07
+Cinderella|2015-03
+The Revenant|2015-12
+Ant-Man|2015-07
+Kung Fu Panda 3|2016-01
+Meet the Fockers|2004-12
+Terminator 2: Judgment Day|1991-07
+The Boss Baby|2017-03
+Aladdin|1992-11
+Sherlock Holmes|2009-12
+Wreck-It Ralph|2012-11
+How to Train Your Dragon|2010-03
+Clash of the Titans|2010-04
+Shrek|2001-05
+War for the Planet of the Apes|2017-07
+Mr. and Mrs. Smith|2005-06
+Saving Private Ryan|1998-07
+Bruce Almighty|2003-05
+Troy|2004-05
+Home Alone|1990-11
+Charlie and the Chocolate Factory|2005-07
+Jaws|1975-06
+Hotel Transylvania 2|2015-09
+The Matrix|1999-03
+Cars|2006-06
+Mission: Impossible|1996-05
+Lucy|2014-07
+The Last Samurai|2003-12
+Thor|2011-05
+Tarzan|1999-06
+Men in Black 2|2002-07
+The Mummy Returns|2001-05
+Terminator 3: Rise of the Machines|2003-07
+Die Another Day|2002-11
+The King’s Speech|2010-11
+Cast Away|2000-12
+Warcraft|2016-06
+The Mummy|1999-05
+Jason Bourne|2016-07
+Rain Man|1988-12
+Batman|1989-06
+X-Men 2|2003-05
+Kingsman: The Secret Service|2015-02
+The Exorcist|1973-12
+Prometheus|2012-06
+Mission: Impossible III|2006-05
+Gone with the Wind|1939-12
+Ice Age|2002-03
+Home|2015-03
+Back to the Future|1985-07
+Happy Feet|2006-11
+Independence Day: Resurgence|2016-06
+Live Free or Die Hard|2007-06
+Hotel Transylvania|2012-09
+Godzilla|1998-05
+X-Men Origins: Wolverine|2009-05
+The Adventures of Tintin|2011-12
+Mad Max: Fury Road|2015-05
+Captain America: The First Avenger|2011-07
+Raiders of the Lost Ark|1981-06
+Die Hard: With a Vengeance|1995-05
+True Lies|1994-07
+Toy Story|1995-11
+Fast & Furious|2009-04
+Ocean's Twelve|2004-12
+Planet of the Apes|2001-07
+The Hangover 3|2013-05
+Batman Begins|2005-06
+Home Alone 2: Lost in New York|1992-11
+The Flintstones|1994-05
+Top Gun|1986-05
+American Beauty|1999-09
+Dinosaur|2000-05
+X-Men: First Class|2011-06
+Noah|2014-03
+The Mask|1994-07
+Who Framed Roger Rabbit?|1988-06
+Hannibal|2001-02
+Deep Impact|1998-05
+The Smurfs 2|2013-07
+Rush Hour 2|2001-08
+Murder on the Orient Express|2017-11
+How the Grinch Stole Christmas|2000-11
+Trolls|2016-11
+Over the Hedge|2006-05
+Close Encounters of the Third Kind|1977-11
+Tomorrow Never Dies|1997-12
+The Rock|1996-06
+Apollo 13|1995-06
+Fantastic Four|2005-07
+Back to the Future Part II|1989-11
+National Treasure|2004-11
+300: Rise of an Empire|2014-03
+The Curious Case of Benjamin Button|2008-12
+The Perfect Storm|2000-06
+Bolt|2008-11
+Taken 3|2015-01
+The Hunchback of Notre Dame|1996-06
+Megamind|2010-11
+The Last Airbender|2010-07
+Lethal Weapon 3|1992-05
+The Conjuring|2013-07
+A Beautiful Mind|2001-12
+Beverly Hills Cop|1984-12
+Air Force One|1997-07
+The Expendables 2|2012-08
+Ocean's Thirteen|2007-06
+Little Fockers|2010-12
+The Polar Express|2004-11
+Ransom|1996-11
+The Pursuit of Happyness|2006-12
+Rise of the Guardians|2012-11
+The Blind Side|2009-11
+Wrath of the Titans|2012-03
+Wonder|2017-11
+Mulan|1998-06
+Liar Liar|1997-03
+Rambo: First Blood Part II|1985-05
+Superman|1978-12
+Horton Hears a Who|2008-03
+My Best Friend's Wedding|1997-06
+X-Men|2000-07
+Austin Powers in Goldmember|2002-07
+Ghostbusters|1984-06
+The Divergent Series: Insurgent|2015-03
+Doctor Dolittle|1998-06
+G-Force|2009-07
+Ferdinand|2017-12
+The Departed|2006-10
+Pitch Perfect 2|2015-05
+Bee Movie|2007-11
+American Pie 2|2001-08
+Elysium|2013-08
+Wedding Crashers|2005-07
+Speed|1994-06
+Scary Movie|2000-07
+Beverly Hills Cop II|1987-05
+Scooby-Doo|2002-06
+Sen to Chihiro no Kamikakushi|2002-09
+Gran Torino|2008-12
+The Nutty Professor|1996-06
+Lincoln|2012-11
+Bad Boys II|2003-07
+Grown Ups|2010-06
+Mr. Peabody & Sherman|2014-03
+10,000 B.C.|2008-03
+Exodus: Gods and Kings|2014-12
+The Expendables|2010-08
+American Gangster|2007-11
+We're the Millers|2013-08
+Batman Returns|1992-06
+The Incredible Hulk|2008-06
+The Truman Show|1998-06
+The Fifth Element|1997-05
+Epic|2013-05
+Jumanji|1995-12
+Total Recall|1990-06
+The Full Monty|1997-08
+Charlie's Angels|2000-11
+Paddington|2015-01
+Out of Africa|1985-12
+Erin Brockovich|2000-03
+Get Out|2017-02
+Cliffhanger|1993-05
+After Earth|2013-05
+You've Got Mail|1998-12
+Space Jam|1996-11
+The Peanuts Movie|2015-11
+The Blair Witch Project|1999-07
+The Ring|2002-10
+Grown Ups 2|2013-07
+Dumb & Dumber|1994-12
+Lilo & Stitch|2002-06
+8 Mile|2002-11
+Rush Hour|1998-09
+Hulk|2003-06
+Pixels|2015-07
+Hercules|2014-07
+Daddy’s Home|2015-12
+Face/Off|1997-06
+Die Hard 2|1990-07
+Crocodile Dundee 2|1988-05
+Resident Evil: Retribution|2012-09
+Sully|2016-09
+Batman & Robin|1997-06
+Disney Planes|2013-08
+Click|2006-06
+Cloudy with a Chance of Meatballs|2009-09
+A Few Good Men|1992-12
+Silver Linings Playbook|2012-11
+Artificial Intelligence: AI|2001-06
+Mr. Bean’s Holiday|2007-08
+Eraser|1996-06
+The Mask of Zorro|1998-07
+The Day the Earth Stood Still|2008-12
+Gone in 60 Seconds|2000-06
+Million Dollar Baby|2004-12
+Hidden Figures|2016-12
+Juno|2007-12
+The Heat|2013-06
+La vita è bella|1998-10
+The Green Hornet|2011-01
+Chicken Run|2000-06
+The Imitation Game|2014-11
+Get Smart|2008-06
+Yes Man|2008-12
+Rocky|1976-11
+The Social Network|2010-10
+Jumper|2008-02
+Non-Stop|2014-02
+Bedtime Stories|2008-12
+Geostorm|2017-10
+Dracula Untold|2014-10
+Elf|2003-11
+The Terminal|2004-06
+The Prince of Egypt|1998-12
+Collateral|2004-08
+Jack Reacher|2012-12
+Central Intelligence|2016-06
+Twins|1988-12
+Bram Stoker's Dracula|1992-11
+Bad Teacher|2011-06
+Australia|2008-11
+Hansel & Gretel: Witch Hunters|2013-01
+Vertical Limit|2000-12
+Battle: Los Angeles|2011-03
+The Help|2011-08
+Pulp Fiction|1994-10
+Ace Ventura: When Nature Calls|1995-11
+Public Enemies|2009-07
+End of Days|1999-11
+Due Date|2010-11
+#1|Geografi|höjd i meter
+Everest, Himalaya|8850
+Kangchenjunga, Himalaya|8586
+Lhotse, Himalaya|8516
+Yalung Kang, Himalaya|8505
+Makalu, Himalaya|8485
+Kangchenjunga South, Himalaya|8476
+Kangchenjunga Central, Himalaya|8473
+Lhotse Middle, Himalaya|8410
+Lhotse Shar, Himalaya|8382
+Cho Oyu, Himalaya|8188
+Dhaulagiri I, Himalaya|8167
+Manaslu, Himalaya|8163
+Annapurna I, Himalaya|8091
+Yalung Kang West, Himalaya|8077
+#2|Geografi|höjd i meter
+Annapurna I Middle, Himalaya|8051
+Annapurna I East, Himalaya|8026
+Kangchenjunga North, Himalaya|7938
+Annapurna II, Himalaya|7937
+Ngojumba Kang I, Himalaya|7916
+Kangbachen, Himalaya|7902
+Himalchuli East, Himalaya|7893
+Peak 29, Himalaya|7871
+Nuptse, Himalaya|7864
+Gyachung Kang, Himalaya|7861
+Nuptse East I, Himalaya|7795
+Kangbachen East, Himalaya|7780
+Dhaulagiri II, Himalaya|7751
+Ngojumba Kang II, Himalaya|7743
+Nuptse West II, Himalaya|7732
+Dhaulagiri III, Himalaya|7715
+Jannu, Himalaya|7711
+Ngojumba Kang III, Himalaya|7681
+Makalu II, Himalaya|7678
+Dhaulagiri IV, Himalaya|7661
+Fang, Himalaya|7647
+Dhaulagiri V, Himalaya|7618
+Shartse, Himalaya|7591
+Changtse, Himalaya|7583
+Annapurna III, Himalaya|7555
+Herzog Peak, Himalaya|7555
+Himalchuli West, Himalaya|7540
+Annapurna IV, Himalaya|7525
+Roc Noir, Himalaya|7485
+Jongsang, Himalaya|7462
+Jannu East, Himalaya|7460
+#2|Film och spel|brädspel, utgivningsår
+Catan|1995
+Carcassonne|2000
+Pandemic|2008
+Dominion|2008
+7 Wonders|2010
+Agricola|2007
+Ticket to Ride|2004
+Puerto Rico|2002
+Small World|2009
+Power Grid|2004
+Citadels|2000
+King of Tokyo|2011
+Love Letter|2012
+Ticket to Ride: Europe|2005
+Race for the Galaxy|2007
+Dixit|2008
+Stone Age|2008
+Arkham Horror|2005
+Codenames|2015
+Splendor|2014
+Lords of Waterdeep|2012
+Munchkin|2001
+Bohnanza|1997
+Twilight Struggle|2005
+Forbidden Island|2010
+Lost Cities|1999
+The Resistance|2009
+Battlestar Galactica|2008
+The Castles of Burgundy|2011
+Hanabi|2010
+Terra Mystica|2012
+Dominion: Intrigue|2009
+Magic: The Gathering|1993
+Dead of Winter: A Crossroads Game|2014
+Risk|1959
+Caylus|2005
+Betrayal at House on the Hill|2004
+Alhambra|2003
+Coup|2012
+Galaxy Trucker|2007
+Eclipse|2011
+Android: Netrunner|2012
+Shadows over Camelot|2005
+Tigris & Euphrates|1997
+7 Wonders Duel|2015
+Hive|2001
+Takenoko|2011
+BANG!|2002
+RoboRally|1994
+Memoir '44|2004
+Le Havre|2008
+Cosmic Encounter|2008
+Star Realms|2014
+El Grande|1995
+Patchwork|2014
+Mage Knight Board Game|2011
+Robinson Crusoe: Adventures on the Cursed Island|2012
+Tzolk'in: The Mayan Calendar|2012
+A Game of Thrones: The Board Game (Second Edition)|2011
+Sushi Go!|2013
+Pandemic Legacy: Season 1|2015
+Five Tribes|2014
+Blokus|2000
+Caverna: The Cave Farmers|2013
+Star Wars: X-Wing Miniatures Game|2012
+Saboteur|2004
+Eldritch Horror|2013
+Smash Up|2012
+The Resistance: Avalon|2012
+For Sale|1997
+Machi Koro|2012
+Ra|1999
+Through the Ages: A Story of Civilization|2006
+Guillotine|1998
+Hey, That's My Fish!|2003
+Elder Sign|2011
+Kingsburg|2007
+Acquire|1964
+Tsuro|2004
+Thurn and Taxis|2006
+Sheriff of Nottingham|2014
+Twilight Imperium (Third Edition)|2005
+The Lord of the Rings: The Card Game|2011
+Scythe|2016
+Suburbia|2012
+Forbidden Desert|2013
+Apples to Apples|1999
+Descent: Journeys in the Dark (Second Edition)|2012
+No Thanks!|2004
+Roll for the Galaxy|2014
+Ghost Stories|2008
+Cards Against Humanity|2009
+Seasons|2012
+Coloretto|2003
+Flash Point: Fire Rescue|2011
+Village|2011
+Tikal|1999
+Survive: Escape from Atlantis!|1982
+Blood Rage|2015
+Kingdom Builder|2011
+Castles of Mad King Ludwig|2014
+UNO|1971
+The Pillars of the Earth|2006
+The Princes of Florence|2000
+Dominant Species|2010
+Ingenious|2004
+Legendary: A Marvel Deck Building Game|2012
+Saint Petersburg|2004`;
+const bank={};{let g=[];for(const l of FACTS.split('\n')){if(l[0]==='#'){g=l.slice(1).split('|');continue}const [t,v]=l.split('|'),num=v.replace(/\D/g,'');(bank[num.length]=bank[num.length]||[]).push({t,v,num,tier:+g[0],c:g[1],h:g[2]})}}
+// titles already used, oldest first, per length. A fact returns only when the whole pile is used up, and then the oldest half goes back first.
+let used=load('major-f',{});
+const left=n=>{const u=new Set(used[n]);return bank[n].filter(x=>!u.has(x.t))};
+function pick(n){let a=left(n);if(!a.length){used[n]=used[n].slice(Math.ceil(used[n].length/2));a=left(n)}
+  const one=a.filter(x=>x.tier===1),two=a.filter(x=>x.tier===2),p=one.length&&(!two.length||Math.random()<.75)?one:two,x=p[Math.floor(Math.random()*p.length)];
+  used[n]=[...(used[n]||[]),x.t];store('major-f',used);return x}
+const MON='januari februari mars april maj juni juli augusti september oktober november december'.split(' ');
+const nice=x=>{const d=x.v.split(' ').map(p=>{const m=p.match(/^(\d{4})-(\d\d)(?:-(\d\d))?$/);return m&&(m[3]?+m[3]+' ':'')+MON[m[2]-1]+' '+ +m[1]});if(d.every(Boolean))return d.join(' till ');
+  return x.v+(/^(värde|årtal|tre|första|född|start|år|USA|latitud|tvåpotens|fakultet|bräd|mantissan)/.test(x.h)?'':' '+x.h.replace(/ i (?=meter|km)/,', '))};
 const sec=ms=>ms<60000?(ms/1000).toFixed(1).replace('.',',')+' s':Math.floor(ms/60000)+' min '+Math.round(ms%60000/1000)+' s';
 const pairs=s=>s.match(/../g)||[],best=n=>P.long&&P.long[n];
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 function stopLong(){clearInterval(tick);clearTimeout(tick);tick=0}
 function lookPair(){if(L.i>=L.num.length/2){L.ms=performance.now()-L.at;L.s='recall';drawLong();return}drawLong();tick=setTimeout(()=>{L.i++;lookPair()},+S.view*1000)}
-function startLong(){stopLong();let n='';while(n.length<plen())n+=Math.floor(Math.random()*10);L={s:'look',num:n,ans:'',ms:0,at:performance.now(),i:0};
+function startLong(){stopLong();const x=pick(plen());L={s:'look',f:x,num:x.num,ans:'',ms:0,at:performance.now(),i:0};
   if(+S.view)lookPair();else{drawLong();tick=setInterval(()=>{$('left').textContent=sec(performance.now()-L.at)},100)}}
 function finish(){L.s='result';const ok=L.ans===L.num,n=L.num.length;L.rec=false;
   if(ok&&(!best(n)||L.ms<best(n))){L.rec=true;P.long={...(P.long||{}),[n]:Math.round(L.ms)};save()}drawLong()}
 function put(c){if(L.s!=='recall')return;if(c==='del')L.ans=L.ans.slice(0,-1);else if(L.ans.length<L.num.length)L.ans+=c;drawLong()}
 function goLong(){if(L.s==='look'){L.ms=performance.now()-L.at;stopLong();L.s='recall';drawLong()}else if(L.s==='recall')finish();else startLong()}
 function drawLong(){
+  const cap=()=>b.append(el('b','ttl',L.f.t),el('small','',L.f.c+', '+L.f.h));
   const b=$('board'),r=$('lres'),go=$('lgo'),set=L.s==='setup'||L.s==='result';b.textContent=r.textContent='';$('left').textContent='';
   $('len').value=plen();$('view').value=S.view||'0';$('len').disabled=$('view').disabled=!set;$('pad').hidden=L.s!=='recall';go.hidden=L.s==='look'&&+S.view>0;
-  if(L.s==='setup'){b.append(el('span','big',plen()+' siffror'),el('span','',plen()/2+' ord att länka ihop till en historia.'),el('span','',best(plen())?'Ditt rekord: '+sec(best(plen())):'Inget rekord än.'));b.firstChild.style.fontSize='56px';go.textContent='Starta'}
-  else if(L.s==='look'){go.textContent='Jag kan det';
+  if(L.s==='setup'){b.append(el('span','big',plen()+' siffror'),el('span','',left(plen()).length+' av '+bank[plen()].length+' fakta kvar innan något kommer igen.'),el('span','',best(plen())?'Ditt rekord: '+sec(best(plen())):'Inget rekord än.'));b.firstChild.style.fontSize='56px';go.textContent='Starta'}
+  else if(L.s==='look'){cap();go.textContent='Jag kan det';
     if(+S.view){b.append(el('span','big huge',L.num.slice(L.i*2,L.i*2+2)));$('left').textContent=L.i+1+' av '+L.num.length/2}
     else{const p=el('div','big pairs');pairs(L.num).forEach(x=>p.append(el('span','',x)));b.append(p)}}
-  else if(L.s==='recall'){const p=el('div','big pairs');for(let i=0;i<L.num.length;i+=2)p.append(el('span',Math.floor(Math.min(L.ans.length,L.num.length-1)/2)*2===i?'now':'',(L.ans.slice(i,i+2)+'··').slice(0,2)));b.append(p);
+  else if(L.s==='recall'){cap();const p=el('div','big pairs');for(let i=0;i<L.num.length;i+=2)p.append(el('span',Math.floor(Math.min(L.ans.length,L.num.length-1)/2)*2===i?'now':'',(L.ans.slice(i,i+2)+'··').slice(0,2)));b.append(p);
     $('left').textContent=L.ans.length+' av '+L.num.length;go.textContent=L.ans.length<L.num.length?'Rätta ändå':'Rätta'}
   else{const n=L.num.length,ok=[...L.num].filter((c,i)=>c===L.ans[i]).length;
-    b.append(el('span','big',ok===n?'Alla rätt!':ok+' av '+n+' rätt'),el('span','','Tid: '+sec(L.ms)+', '+Math.round(n/(L.ms/60000))+' siffror per minut'));b.firstChild.style.fontSize='56px';
+    b.append(el('span','big',ok===n?'Alla rätt!':ok+' av '+n+' rätt'),el('b','ttl',L.f.t),el('span','fact',nice(L.f)),el('span','','Tid: '+sec(L.ms)+', '+Math.round(n/(L.ms/60000))+' siffror per minut'));b.firstChild.style.fontSize='44px';
     if(L.rec)b.append(el('b','','Nytt rekord för '+n+' siffror'));else if(best(n))b.append(el('span','','Rekord: '+sec(best(n))));
     if(ok===n&&LENS.some(x=>x>n))b.append(el('span','','Sitter det? Testa '+LENS.find(x=>x>n)+' siffror.'));
     pairs(L.num).forEach((x,i)=>{const a=L.ans.slice(i*2,i*2+2),d=el('div',a===x?'':'no');d.append(el('span','big',x),split(by[x].word)[0]);if(a!==x)d.append(el('div','','du: '+(a.replace(/ /g,'?')||'tomt')));if(a!==x)d.lastChild.style.cssText='background:none;padding:0';r.append(d)});
