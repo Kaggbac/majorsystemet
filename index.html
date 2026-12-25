@@ -193,7 +193,7 @@ const today=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const st=id=>P.cards[id]||{i:0,d:0,r:0,t:0};
 const inRange=n=>S.range==='all'||(S.range==='one'?n.length===1:n.length===2&&n[0]===S.range);
-const ids=()=>DATA.filter(d=>inRange(d.n)).flatMap(d=>S.dir==='b'?['n'+d.n,'w'+d.n]:[S.dir+d.n]);
+const ids=()=>S.range==='worst'?worst:DATA.filter(d=>inRange(d.n)).flatMap(d=>S.dir==='b'?['n'+d.n,'w'+d.n]:[S.dir+d.n]);
 const due=()=>ids().filter(i=>st(i).r&&st(i).d<=today()),fresh=()=>ids().filter(i=>!st(i).r);
 // One answer in the schedule. Learning (i=0): s hits so far of n needed, each with other cards between. Review (i>0): one hit is enough.
 // Returns the changed fields; gap = how many cards until it returns in this round (0 = done for today).
@@ -204,6 +204,15 @@ function plan(c,g,ms,gone){
   if(!c.r&&g===2)return{i:3,gap:0};
   const n=c.n||(c.r?2:!gone&&ms<=1500?2:3),h=(c.s||0)+1;
   return h>=n?{i:1,s:0,n:0,gap:0}:{i:0,s:h,n,gap:h===1?7:12}}
+// the 10 weakest numbers, 3 times each = 30 cards, always at least 6 other cards between two showings of the same number
+let worst=[];
+function worstQueue(){const all=shuffle(DATA.map(d=>'n'+d.n)),v=x=>seen(st(x))?know(st(x)):2;
+  worst=all.sort((a,b)=>v(a)-v(b)||(st(b).ms||0)-(st(a).ms||0)).slice(0,10);
+  let a=shuffle([...worst]),q=[...a];
+  for(let k=0;k<2;k++){let b=a;for(let t=0;t<3000;t++){const c=shuffle([...a]);if(c.every((x,i)=>i+10-a.indexOf(x)>=7)){b=c;break}}q.push(...b);a=b}return q}
+// a miss brings the next showing closer; with none left it takes the place of the number that sits best, so the round stays at 30
+function worstMiss(id){let i=queue.indexOf(id);if(i<0&&queue.length>4){i=4;for(let k=5;k<queue.length;k++)if(know(st(queue[k]))>know(st(queue[i])))i=k}
+  if(i>4||(i===4&&queue[4]!==id)){queue.splice(i,1);queue.splice(4,0,id)}}
 const ROUND=30,NEW=10;
 function smartQueue(){const d=shuffle(due()).sort((a,b)=>(st(a).i>0)-(st(b).i>0)||st(a).d-st(b).d),q=shuffle(d.slice(0,ROUND));
   // reviews come first in priority: new words only when the backlog fits in one round, spread out among the reviews
@@ -216,17 +225,17 @@ function later(id,gap){while(queue.length<Math.min(gap,6)){const x=filler(id);if
 const days=n=>n===0?'strax':n===1?'1 dag':n+' dagar';
 function save(){store('major-p',P);}
 function nav(){for(const m of ['smart','free','long'])$('m-'+m).setAttribute('aria-pressed',S.mode===m);$('fc').hidden=S.mode==='long';$('lt').hidden=S.mode!=='long'}
-function build(){stopLong();nav();if(S.mode==='long'){cur=null;queue=[];last=null;L.s='setup';drawLong();drawMap();return}done=0;last=null;extra=new Set();again={};tries={};queue=S.mode==='smart'?smartQueue():shuffle(ids());step()}
+function build(){stopLong();nav();if(S.mode==='long'){cur=null;queue=[];last=null;L.s='setup';drawLong();drawMap();return}done=0;last=null;extra=new Set();again={};tries={};queue=S.mode==='smart'?smartQueue():S.range==='worst'?worstQueue():shuffle(ids());step()}
 let shownAt=0,ms=0,gone=false;
 function step(){if(queue.every(x=>extra.has(x)))queue=[];cur=queue.shift()||null;open=false;gone=document.hidden;draw();shownAt=performance.now()}
 for(const x of ['visibilitychange','pagehide'])document.addEventListener(x,()=>{if(!open)gone=true});
 const split=w=>{const m=w.match(/^(.+?) (\(.+\))$/);return m?[m[1],m[2]]:[w,'']};
 function draw(){
-  nav();$('dir').value=S.dir;$('range').value=S.range;
+  nav();$('dir').value=S.range==='worst'?'n':S.dir;$('dir').disabled=S.range==='worst';$('range').value=S.range;
   const q=$('q'),a=$('a');q.className=a.className='big';$('qs').textContent=$('as').textContent=a.textContent='';
   $('undo').disabled=!last;$('undo').style.opacity=last?1:.4;
   $('left').textContent=cur?(open?(gone?'paus, ':sec(ms)+', '):'')+(queue.length+1)+' kvar':'';
-  $('stat').textContent=due().length+' att repetera, '+fresh().length+' nya';
+  $('stat').textContent=S.range==='worst'?'Dina 10 sämsta, 3 gånger var':due().length+' att repetera, '+fresh().length+' nya';
   $('g').hidden=!cur||!open;$('show').hidden=!!cur&&open;
   if(!cur){q.classList.add('w');q.textContent='Klart!';$('qs').textContent=done+' kort den här rundan.'+(S.mode==='smart'&&!due().length?' Allt repeterat för idag.':'');
     $('show').textContent=S.mode==='smart'&&!due().length&&!fresh().length?'Öva fritt':'Kör en runda till';drawMap();return}
@@ -241,10 +250,11 @@ function grade(g){if(!cur||!open)return;const id=cur,short=no-shownNo[id]<7;last
   const spare=extra.delete(id);let gap=0;tries[id]=(tries[id]||0)+1;
   if(S.mode==='smart'){const {gap:q,early,...x}=plan(c,g,ms,gone);gap=q;if(!early)Object.assign(c,x,{d:today()+x.i,r:c.r+1})}
   // free practice only touches the schedule on a miss; a missed card must be right twice before it leaves
-  else if(g===0){if(c.r)Object.assign(c,{i:0,s:0,n:2,d:today()});again[id]=2;gap=4}
+  else if(g===0){if(c.r)Object.assign(c,{i:0,s:0,n:2,d:today()});if(S.range!=='worst'){again[id]=2;gap=4}}
   else if(again[id]&&--again[id])gap=9;
   P.cards[id]={...c,t:Date.now()};save();shownNo[id]=no++;
   // a spare card that was missed, or a word shown 7 times, waits for the next round
+  if(g===0&&S.range==='worst')worstMiss(id);
   if(gap&&!spare&&tries[id]<7)later(id,gap);
   done++;step()}
 function undo(){if(!last)return;P.cards[last.id]={...(last.old||{i:0,d:0,r:0}),t:Date.now()};save();({queue,done,extra,again,tries,shownNo,no}=last);cur=last.id;ms=last.ms;gone=last.gone;last=null;open=true;draw()}
@@ -267,8 +277,8 @@ const cells=[...$('map').children];
 function drawMap(){cells.forEach(c=>{const v=score(c.dataset.n);c.className=v===null?'':'on';c.style.background=v===null?'':hue(v)})}
 $('map').onclick=e=>{const n=e.target.dataset.n;if(!n)return;const d=by[n];$('info').textContent=`${n} är ${d.word}${d.alt?', eller '+d.alt:''}${d.ask!==d.word?'. Kortet åt andra hållet frågar efter '+d.ask:''}. Ljud: ${[...n].map(x=>SND[x]).join(' + ')}. ${score(n)===null?'Inte övat än':'Sitter till '+Math.round(score(n)*100)+' %'+(st('n'+n).ms?', senast '+sec(st('n'+n).ms):'')}`};
 $('key').innerHTML=SND.map((s,i)=>`<div><span class="big">${i}</span>${s}</div>`).join('');
-$('range').innerHTML='<option value="all">Alla tal</option><option value="one">0 till 9</option>'+[...'0123456789'].map(x=>`<option value="${x}">${x}0 till ${x}9</option>`).join('');
-const set=(k,v)=>{S[k]=v;store('major-s',S);build()};
+$('range').innerHTML='<option value="all">Alla tal</option><option value="worst">10 sämsta, 30 kort</option><option value="one">0 till 9</option>'+[...'0123456789'].map(x=>`<option value="${x}">${x}0 till ${x}9</option>`).join('');
+const set=(k,v)=>{S[k]=v;if(k==='range'&&v==='worst')S.mode='free';if(k==='mode'&&v==='smart'&&S.range==='worst')S.range='all';store('major-s',S);build()};
 $('m-smart').onclick=()=>set('mode','smart');$('m-free').onclick=()=>set('mode','free');
 $('dir').onchange=e=>set('dir',e.target.value);$('range').onchange=e=>set('range',e.target.value);
 
