@@ -64,7 +64,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 #key{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#key div{background:var(--soft);border-radius:10px;padding:8px;text-align:center}#key .big{font-size:34px;display:block}
 </style>
 <h2>Så sitter talen</h2>
-<p>Rött: du missade ordet. Orange: du kan det, men långsamt. Grönt: det kommer direkt, flera gånger i rad på under 1 sekund. Grått: inte övat än. Bara siffra till ord räknas.</p>
+<p>Rött: du missade ordet och har inte klarat det igen med andra kort emellan. Orange: du kan det, men långsamt. Grönt: det kommer direkt, flera gånger i rad på under 1 sekund. Grått: inte övat än. Bara siffra till ord räknas.</p>
 <div id="mapbox"><div id="map"></div><div class="lg"><span>Kan inte</span><i></i><span>Direkt</span></div></div><p id="info" aria-live="polite"></p>
 <h2>Ljuden</h2><div id="key"></div>
 <h2>Framsteg</h2><p id="sync">Sparas i den här telefonen. Öva alltid från samma ställe.</p>
@@ -195,13 +195,30 @@ const st=id=>P.cards[id]||{i:0,d:0,r:0,t:0};
 const inRange=n=>S.range==='all'||(S.range==='one'?n.length===1:n.length===2&&n[0]===S.range);
 const ids=()=>DATA.filter(d=>inRange(d.n)).flatMap(d=>S.dir==='b'?['n'+d.n,'w'+d.n]:[S.dir+d.n]);
 const due=()=>ids().filter(i=>st(i).r&&st(i).d<=today()),fresh=()=>ids().filter(i=>!st(i).r);
-const next=(id,g)=>{const c=st(id);return g===0?0:!c.r||c.i<1?(g===1?1:4):Math.min(365,Math.max(c.i+1,Math.round(c.i*(g===1?2.3:3.3))))};
+// One answer in the schedule. Learning (i=0): s hits so far of n needed, each with other cards between. Review (i>0): one hit is enough.
+// Returns the changed fields; gap = how many cards until it returns in this round (0 = done for today).
+function plan(c,g,ms,gone){
+  if(g===0)return{i:0,s:0,n:c.r?2:3,gap:4};
+  if(c.r&&c.d>today())return{gap:0,early:true};
+  if(c.i>0){const f=g===2?3.3:gone?2:ms<=1500?2.5:ms<=3000?2:1.2;return{i:Math.min(365,Math.max(c.i+(f>=2?1:0),Math.round(c.i*f))),gap:0}}
+  if(!c.r&&g===2)return{i:3,gap:0};
+  const n=c.n||(c.r?2:!gone&&ms<=1500?2:3),h=(c.s||0)+1;
+  return h>=n?{i:1,s:0,n:0,gap:0}:{i:0,s:h,n,gap:h===1?7:12}}
+const ROUND=30,NEW=10;
+function smartQueue(){const d=shuffle(due()).sort((a,b)=>(st(a).i>0)-(st(b).i>0)||st(a).d-st(b).d),q=shuffle(d.slice(0,ROUND));
+  // reviews come first in priority: new words only when the backlog fits in one round, spread out among the reviews
+  if(d.length<=ROUND)shuffle(fresh()).slice(0,NEW).forEach((x,i,a)=>q.splice(Math.round((i+1)*(q.length+1)/(a.length+1)),0,x));return q}
+// extra = known cards put in only to keep distance when the round is nearly over
+let extra=new Set(),again={},tries={},shownNo={},no=0;
+function filler(id){const pool=ids().filter(x=>x!==id&&!queue.includes(x)&&seen(st(x))&&!(no-shownNo[x]<4));if(!pool.length)return null;
+  const val=x=>x[0]==='n'?know(st(x)):1;return shuffle(pool.sort((a,b)=>val(a)-val(b)).slice(0,10))[0]}
+function later(id,gap){while(queue.length<Math.min(gap,6)){const x=filler(id);if(!x)break;queue.push(x);extra.add(x)}queue.splice(Math.min(gap,queue.length),0,id)}
 const days=n=>n===0?'strax':n===1?'1 dag':n+' dagar';
 function save(){store('major-p',P);}
 function nav(){for(const m of ['smart','free','long'])$('m-'+m).setAttribute('aria-pressed',S.mode===m);$('fc').hidden=S.mode==='long';$('lt').hidden=S.mode!=='long'}
-function build(){stopLong();nav();if(S.mode==='long'){cur=null;queue=[];last=null;L.s='setup';drawLong();drawMap();return}done=0;last=null;queue=S.mode==='smart'?[...shuffle(due()),...shuffle(fresh()).slice(0,20)]:shuffle(ids());step()}
+function build(){stopLong();nav();if(S.mode==='long'){cur=null;queue=[];last=null;L.s='setup';drawLong();drawMap();return}done=0;last=null;extra=new Set();again={};tries={};queue=S.mode==='smart'?smartQueue():shuffle(ids());step()}
 let shownAt=0,ms=0,gone=false;
-function step(){cur=queue.shift()||null;open=false;gone=document.hidden;draw();shownAt=performance.now()}
+function step(){if(queue.every(x=>extra.has(x)))queue=[];cur=queue.shift()||null;open=false;gone=document.hidden;draw();shownAt=performance.now()}
 for(const x of ['visibilitychange','pagehide'])document.addEventListener(x,()=>{if(!open)gone=true});
 const split=w=>{const m=w.match(/^(.+?) (\(.+\))$/);return m?[m[1],m[2]]:[w,'']};
 function draw(){
@@ -211,21 +228,26 @@ function draw(){
   $('left').textContent=cur?(open?(gone?'paus, ':sec(ms)+', '):'')+(queue.length+1)+' kvar':'';
   $('stat').textContent=due().length+' att repetera, '+fresh().length+' nya';
   $('g').hidden=!cur||!open;$('show').hidden=!!cur&&open;
-  if(!cur){q.classList.add('w');q.textContent='Klart!';$('qs').textContent=done+' kort den här rundan';
+  if(!cur){q.classList.add('w');q.textContent='Klart!';$('qs').textContent=done+' kort den här rundan.'+(S.mode==='smart'&&!due().length?' Allt repeterat för idag.':'');
     $('show').textContent=S.mode==='smart'&&!due().length&&!fresh().length?'Öva fritt':'Kör en runda till';drawMap();return}
   $('show').textContent='Visa svar';
   const d=by[cur.slice(1)],num=cur[0]==='n';
   if(num)q.textContent=d.n;else{const [w,s]=split(d.ask);q.classList.add('w');q.textContent=w;$('qs').textContent=s}
   if(open){if(num){const [w,s]=split(d.word);a.textContent=w;$('as').textContent=[s,d.alt&&'eller '+d.alt].filter(Boolean).join(' ')}else{a.classList.add('n');a.textContent=d.n}
-    [0,1,2].forEach(g=>$('g'+g).lastChild.textContent=S.mode==='free'?(g?'nästa kort':'kommer igen'):days(next(cur,g)))}
+    [0,1,2].forEach(g=>$('g'+g).lastChild.textContent=S.mode==='free'?(g&&!(again[cur]>1)?'nästa kort':'kommer igen'):(p=>p.gap?'kommer igen':p.early?'nästa kort':days(p.i))(plan(st(cur),g,ms,gone)))}
   drawMap()}
-function grade(g){if(!cur||!open)return;const id=cur;last={id,old:P.cards[id]?{...P.cards[id]}:null,queue:[...queue],done,ms,gone};
-  // free practice only touches the schedule on a miss
-  const c={...st(id)};if(id[0]==='n'){c.v=gone&&g&&(!seen(c)||c.v===null)?null:learn(know(c),g,ms,gone);if(!gone&&g)c.ms=Math.round(ms)}
-  if(S.mode==='smart'||(g===0&&c.r)){const i=next(id,g);P.cards[id]={...c,i,d:today()+i,r:c.r+1,t:Date.now()}}else P.cards[id]={...c,t:Date.now()};save();
-  if(g===0)queue.splice(Math.min(4,queue.length),0,id);
+function grade(g){if(!cur||!open)return;const id=cur,short=no-shownNo[id]<7;last={id,old:P.cards[id]?{...P.cards[id]}:null,queue:[...queue],done,ms,gone,extra:new Set(extra),again:{...again},tries:{...tries},shownNo:{...shownNo},no};
+  const c={...st(id)};if(id[0]==='n'){c.v=gone&&g&&(!seen(c)||c.v===null)?null:learn(know(c),g,ms,gone,short);if(!gone&&g)c.ms=Math.round(ms)}
+  const spare=extra.delete(id);let gap=0;tries[id]=(tries[id]||0)+1;
+  if(S.mode==='smart'){const {gap:q,early,...x}=plan(c,g,ms,gone);gap=q;if(!early)Object.assign(c,x,{d:today()+x.i,r:c.r+1})}
+  // free practice only touches the schedule on a miss; a missed card must be right twice before it leaves
+  else if(g===0){if(c.r)Object.assign(c,{i:0,s:0,n:2,d:today()});again[id]=2;gap=4}
+  else if(again[id]&&--again[id])gap=9;
+  P.cards[id]={...c,t:Date.now()};save();shownNo[id]=no++;
+  // a spare card that was missed, or a word shown 7 times, waits for the next round
+  if(gap&&!spare&&tries[id]<7)later(id,gap);
   done++;step()}
-function undo(){if(!last)return;P.cards[last.id]={...(last.old||{i:0,d:0,r:0}),t:Date.now()};save();queue=last.queue;done=last.done;cur=last.id;ms=last.ms;gone=last.gone;last=null;open=true;draw()}
+function undo(){if(!last)return;P.cards[last.id]={...(last.old||{i:0,d:0,r:0}),t:Date.now()};save();({queue,done,extra,again,tries,shownNo,no}=last);cur=last.id;ms=last.ms;gone=last.gone;last=null;open=true;draw()}
 function show(){if(!cur){if(S.mode==='smart'&&!due().length&&!fresh().length){S.mode='free';store('major-s',S)}build();return}if(!open){ms=performance.now()-shownAt;if(ms>AWAY)gone=true;open=true;draw()}}
 // v = knowledge 0..1 for number -> word only, from right/wrong and time to reveal. Saves without v get a low estimate.
 const AWAY=20000,seen=c=>c.r>0||c.k!==undefined||c.v!==undefined;
@@ -236,7 +258,8 @@ const score=n=>seen(st('n'+n))&&st('n'+n).v!==null?know(st('n'+n)):null;
 // goal: recall in 0.3 s. Seeing the card and tapping adds about 0.5 s, so 0.8 s measured is full marks
 const speed=ms=>{const p=[[800,1],[1200,.85],[2000,.65],[3000,.5],[5000,.4],[8000,.3]];if(ms<=800)return 1;for(let i=1;i<p.length;i++)if(ms<=p[i][0]){const [a,x]=p[i-1],[b,y]=p[i];return x+(y-x)*(ms-a)/(b-a)}return .3};
 // phone left open or app switched: a hit changes nothing, a miss only a little
-const learn=(v,g,ms,gone)=>+(gone?(g===0?v*.9:v):g===0?v*.4:Math.max(KNOWN,v+.35*(speed(ms)-v))).toFixed(3);
+// short = the card was just seen, so a hit proves little: small gain, and a missed word stays red
+const learn=(v,g,ms,gone,short)=>+(gone?(g===0?v*.9:v):g===0?v*.4:Math.max(short&&v<KNOWN?0:KNOWN,v+(short?.1:.35)*(speed(ms)-v))).toFixed(3);
 // red = missed, orange = known but slow, yellow = on the way, green = near instant
 const hue=v=>{const p=[[.12,4,80,60],[.3,27,88,59],[.6,50,80,55],[.9,130,50,50]];let i=1;while(i<3&&v>p[i][0])i++;const a=p[i-1],b=p[i],x=Math.max(0,Math.min(1,(v-a[0])/(b[0]-a[0]))),m=k=>Math.round(a[k]+(b[k]-a[k])*x);return `hsl(${m(1)},${m(2)}%,${m(3)}%)`};
 $('map').innerHTML=DATA.map(d=>`<button data-n="${d.n}">${d.n}</button>`).join('');
